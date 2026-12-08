@@ -54,7 +54,7 @@ export function createInitialState(now = new Date()) {
       due: offsetDate(x[5], now), assignee: x[6], subtasks: x[7].map((s, j) => ({ id: `sub-${i}-${j}`, text: s[0], done: s[1] })),
       createdAt: stamp, updatedAt: stamp, completedAt: x[3] === 'done' ? stamp : '', sample: true,
     })),
-    notes: [{ id: 'catatan-contoh', title: 'Mulai dari sini', body: '# Selamat datang di DinoScope\n\nDinosaurus Boleh Punah, Rencanamu Jangan\n\n## Isi ruang kerjamu\n- Catat tugas dan tenggat kuliah.\n- Susun jadwal perkuliahan mingguan.\n- Pantau pemasukan, pengeluaran, dan tagihan kos.\n- Tulis ide serta ringkasan materi di Catatan.\n- Gunakan timer fokus saat belajar.\n\n## Simpan cadangan\nData tersimpan di browser ini. Ekspor data secara berkala untuk membuat cadangan. Impor cadangan untuk pindah perangkat.\n\nSemua isi awal adalah contoh. Klik Hapus contoh untuk memulai dari ruang kosong.', createdAt: stamp, updatedAt: stamp, sample: true }],
+    notes: [{ id: 'catatan-contoh', title: 'Mulai dari sini', body: '# Selamat datang di DinoScope\n\nDinosaurus Boleh Punah, Rencanamu Jangan\n\n## Isi ruang kerjamu\n- Catat tugas dan tenggat.\n- Susun jadwal kegiatan mingguan.\n- Pantau pemasukan, pengeluaran, dan tagihan.\n- Tulis ide serta ringkasan materi di Catatan.\n- Gunakan timer fokus saat belajar.\n\n## Simpan cadangan\nData tersimpan di browser ini. Ekspor data secara berkala untuk membuat cadangan. Impor cadangan untuk pindah perangkat.\n\nSemua isi awal adalah contoh. Klik Hapus contoh untuk memulai dari ruang kosong.', createdAt: stamp, updatedAt: stamp, sample: true }],
     monthlyBudget: 1200000, budgetIsSample: true,
     classes: [
       { id: 'kelas-1', title: 'Statistika Dasar', day: 1, start: '08:00', end: '09:40', location: 'Ruang A.201', lecturer: 'Dosen pengampu', color: 'violet', sample: true },
@@ -64,7 +64,7 @@ export function createInitialState(now = new Date()) {
       { id: 'kelas-5', title: 'Praktikum', day: 5, start: '09:00', end: '11:00', location: 'Laboratorium 2', lecturer: '', color: 'pink', sample: true },
     ],
     transactions: [
-      { id: 'uang-1', title: 'Uang saku bulanan', amount: 2000000, type: 'income', category: 'Uang saku', date: todayISO(now).slice(0, 8) + '01', billId: '', period: '', sample: true },
+      { id: 'uang-1', title: 'Pemasukan bulanan', amount: 2000000, type: 'income', category: 'Pemasukan', date: todayISO(now).slice(0, 8) + '01', billId: '', period: '', sample: true },
       { id: 'uang-2', title: 'Makan siang', amount: 18000, type: 'expense', category: 'Makan & minum', date: todayISO(now), billId: '', period: '', sample: true },
       { id: 'uang-3', title: 'Transport ke kampus', amount: 12000, type: 'expense', category: 'Transportasi', date: todayISO(now), billId: '', period: '', sample: true },
     ],
@@ -144,7 +144,7 @@ export function validateState(input) {
   });
   const classIds = new Set(), txIds = new Set(), billIds = new Set(), shopIds = new Set(), sessionIds = new Set();
   const classes = list(input.classes, 300).map(c => {
-    if (!plain(c) || !Number.isInteger(c.day) || c.day < 1 || c.day > 7 || !COLORS.includes(c.color) || !validTime(c.start) || !validTime(c.end) || c.start >= c.end) throw new Error('Jadwal kuliah tidak valid.');
+    if (!plain(c) || !Number.isInteger(c.day) || c.day < 1 || c.day > 7 || !COLORS.includes(c.color) || !validTime(c.start) || !validTime(c.end) || c.start >= c.end) throw new Error('Jadwal tidak valid.');
     return { id: id(c.id, classIds), title: str(c.title, 200, true), day: c.day, start: c.start, end: c.end, location: str(c.location, 200), lecturer: str(c.lecturer, 200), color: c.color, sample: c.sample === true };
   });
   const transactions = list(input.transactions, 20000).map(t => {

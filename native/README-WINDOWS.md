@@ -1,6 +1,6 @@
 # DinoScope Island untuk Windows
 
-Widget Dynamic Island yang melayang di atas jendela lain, dengan tugas, jadwal kuliah, fokus, uang saku, tagihan, belanja, dan catatan.
+Widget Dynamic Island yang melayang di atas jendela lain, dengan tugas, jadwal mingguan, fokus, keuangan, tagihan, belanja, dan catatan.
 
 ## Membuka
 
@@ -46,6 +46,6 @@ dotnet publish native/DinoScopeIsland.csproj -c Release -r win-x64 --self-contai
 
 Salin isi `dist` ke `artifacts/DinoScope-Windows/assets`. Alur kerja Windows melakukan langkah ini, menguji kebijakan pesan/navigasi, serta membuat ZIP dan hash secara otomatis.
 
-## Materi mata kuliah dan timer
+## Kumpulan catatan dan timer
 
-DinoScope memakai tagline **Dinosaurus Boleh Punah, Rencanamu Jangan** dan logo dinosaurus. Pada Catatan, satu judul mata kuliah menampung beberapa catatan teks serta PDF/PPT/PPTX. Berkas tersimpan lokal dalam profil aplikasi dan ikut Ekspor data. Tombol Unduh membuka dialog simpan; buka hasilnya melalui pembaca PDF atau PowerPoint. Ukuran setiap berkas maksimal 25 MB dan total ruang kerja 100 MB. Atur durasi timer pada dashboard atau Dynamic Island untuk memilih 1–180 menit per mode.
+DinoScope memakai tagline **Dinosaurus Boleh Punah, Rencanamu Jangan** dan logo dinosaurus. Pada Catatan, satu judul bebas menampung beberapa catatan teks serta PDF/PPT/PPTX. Contoh judul: Catatan pribadi, Rencana proyek, atau nama mata kuliah. Berkas tersimpan lokal dalam profil aplikasi dan ikut Ekspor data. Tombol Unduh membuka dialog simpan; buka hasilnya melalui pembaca PDF atau PowerPoint. Ukuran setiap berkas maksimal 25 MB dan total ruang kerja 100 MB. Atur durasi timer pada dashboard atau Dynamic Island untuk memilih 1–180 menit per mode.

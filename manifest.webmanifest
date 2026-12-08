@@ -11,9 +11,9 @@
   "theme_color": "#6954d9",
   "prefer_related_applications": false,
   "categories": [
-    "education",
     "productivity",
-    "lifestyle"
+    "lifestyle",
+    "education"
   ],
   "icons": [
     {
@@ -37,7 +37,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Tugas kuliah",
+      "name": "Tugas",
       "short_name": "Tugas",
       "url": "./#tasks",
       "icons": [
@@ -48,7 +48,7 @@
       ]
     },
     {
-      "name": "Uang saku",
+      "name": "Keuangan",
       "url": "./#finance",
       "icons": [
         {

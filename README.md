@@ -3,7 +3,7 @@
 Web publik: https://dinnnnosaurs.github.io/DinoScope/
 Repositori sumber: https://github.com/dinnnnosaurs/DinoScope
 
-Dashboard pribadi berbahasa Indonesia untuk mahasiswa yang tinggal di kos. Aplikasi statis tanpa dependensi atau layanan basis data eksternal.
+Dashboard pribadi berbahasa Indonesia untuk mengelola tugas, jadwal, catatan, dan keuangan. Aplikasi statis tanpa dependensi atau layanan basis data eksternal.
 
 ## Dynamic Island di Windows
 
@@ -38,10 +38,10 @@ Pemeriksaan kode dan pengujian ini bukan sertifikasi antivirus atau jaminan mutl
 ## Fitur
 
 - **Tugas & proyek:** papan Kanban dengan geser kartu, daftar, kalender, pencarian, filter, prioritas, penanggung jawab, dan subtugas.
-- **Jadwal kuliah:** jadwal mingguan, waktu, ruang, dosen, serta peringatan ketika jadwal beririsan.
+- **Jadwal mingguan:** jadwal mingguan, waktu, ruang, dosen, serta peringatan ketika jadwal beririsan.
 - **Catatan:** penyunting teks dan pratinjau judul, daftar, ceklis, serta teks tebal.
-- **Uang saku:** pemasukan dan pengeluaran, kategori, filter bulan, anggaran bulanan, serta arus kas bersih.
-- **Tagihan kos:** tagihan berulang, penyesuaian akhir bulan, status lunas per periode, dan pencatatan pembayaran ke pengeluaran.
+- **Keuangan:** pemasukan dan pengeluaran, kategori, filter bulan, anggaran bulanan, serta arus kas bersih.
+- **Tagihan:** tagihan berulang, penyesuaian akhir bulan, status lunas per periode, dan pencatatan pembayaran ke pengeluaran.
 - **Daftar belanja:** jumlah, estimasi total, serta ceklis barang yang sudah dibeli.
 - **Timer fokus:** fokus 25 menit, jeda 5/15 menit, lanjut setelah muat ulang, serta riwayat sesi.
 
@@ -86,12 +86,12 @@ Antarmuka dapat digunakan melalui sentuhan atau papan ketik. Alternatif geser ka
 
 Halaman tugas menampilkan persentase tugas selesai menurut bulan tenggat. Pilih bulan atau buka ringkasan 12 bulan; filter proyek juga berlaku pada ringkasan. Tugas tanpa tenggat tidak masuk persentase. Filter status, prioritas, dan pencarian hanya mengubah daftar tugas, sehingga pembagi persentase tetap konsisten. Jadwal mingguan memakai tujuh warna pastel berbeda untuk Senin sampai Minggu.
 
-## DinoScope 1.4 — identitas, timer, dan materi kuliah
+## DinoScope 1.4 — identitas, timer, dan catatan
 
 Tagline resmi: **Dinosaurus Boleh Punah, Rencanamu Jangan**. Logo pengguna digunakan untuk navigasi, favicon, ikon pemasangan, dan paket Windows.
 
 Timer menempatkan angka di tengah lingkaran. **Atur durasi** mengubah fokus, istirahat singkat, dan istirahat panjang masing-masing 1–180 menit; pilihan disimpan pada perangkat dan ikut cadangan. Mengubah durasi mode aktif mengulang sesi dalam keadaan jeda.
 
-Pada **Catatan**, buat satu kumpulan dengan nama mata kuliah. Setiap kumpulan dapat menampung hingga 200 catatan teks terpisah dan 100 berkas PDF/PPT/PPTX. Batas berkas 25 MB, dengan total 100 MB per ruang kerja, mengikuti kuota browser. Berkas disimpan dalam IndexedDB pada perangkat, tanpa diunggah ke GitHub, dan dapat diunduh untuk dibuka. Ini tidak menyediakan sinkronisasi antarperangkat atau pembaca PowerPoint di dalam web.
+Pada **Catatan**, buat kumpulan dengan judul bebas, misalnya Catatan pribadi, Rencana proyek, atau nama mata kuliah. Setiap kumpulan dapat menampung hingga 200 catatan teks terpisah dan 100 berkas PDF/PPT/PPTX. Batas berkas 25 MB, dengan total 100 MB per ruang kerja, mengikuti kuota browser. Berkas disimpan dalam IndexedDB pada perangkat, tanpa diunggah ke GitHub, dan dapat diunduh untuk dibuka. Ini tidak menyediakan sinkronisasi antarperangkat atau pembaca PowerPoint di dalam web.
 
 Pembaruan data versi 1 ke 2 otomatis mengubah isi catatan lama menjadi Catatan awal di bawah judul yang sama. Ekspor JSON versi 2 menyertakan seluruh berkas dan durasi timer, dengan batas impor cadangan 150 MB. Cadangan versi 1 tetap diterima. Pemulihan memeriksa metadata, ukuran, format, dan seluruh isi berkas sebelum mengganti ruang kerja; salinan data saat ini diunduh terlebih dahulu. ID berkas baru dibuat saat pemulihan agar berkas lama tidak ditimpa sebelum penyimpanan berhasil.
