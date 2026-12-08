@@ -3,3 +3,6 @@ native/bin/
 native/obj/
 artifacts/
 *.user
+*.pfx
+*.p12
+*.key

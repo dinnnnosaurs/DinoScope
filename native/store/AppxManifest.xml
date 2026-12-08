@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap uap10 rescap">
+  <!-- Build-StorePackage.ps1 supplies identity from Partner Center. -->
+  <Identity Name="REQUIRES-PARTNER-CENTER-IDENTITY" Publisher="CN=REQUIRES-PARTNER-CENTER-PUBLISHER" Version="1.5.0.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>DinoScope</DisplayName>
+    <PublisherDisplayName>REQUIRES-PARTNER-CENTER-PUBLISHER-DISPLAY-NAME</PublisherDisplayName>
+    <Description>Ruang kerja pribadi untuk tugas, jadwal, catatan, keuangan, dan fokus.</Description>
+    <Logo>StoreAssets\StoreLogo.png</Logo>
+  </Properties>
+  <Resources><Resource Language="id-ID" /></Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
+  <Applications>
+    <Application Id="DinoScope" Executable="DinoScopeIsland.exe" uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
+      <uap:VisualElements DisplayName="DinoScope" Description="Dinosaurus Boleh Punah, Rencanamu Jangan"
+                          Square150x150Logo="StoreAssets\Square150x150Logo.png" Square44x44Logo="StoreAssets\Square44x44Logo.png" BackgroundColor="transparent" />
+    </Application>
+  </Applications>
+</Package>

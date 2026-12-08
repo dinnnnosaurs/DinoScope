@@ -8,9 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>DinoScopeIsland</AssemblyName>
     <Product>DinoScope Island</Product>
-    <Description>Personal student workspace and floating desktop widget</Description>
+    <Description>Personal workspace and floating desktop widget</Description>
     <Company>dinnnnosaurs</Company>
-    <Version>1.2.0</Version>
+    <Version>1.5.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>DinoScope.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

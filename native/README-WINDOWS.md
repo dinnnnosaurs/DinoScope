@@ -15,7 +15,7 @@ Aplikasi berjalan sebagai pengguna biasa dan tidak menambahkan proses mulai otom
 
 ## Data
 
-Data aplikasi Windows tersimpan dalam profil lokal `%LOCALAPPDATA%\DinoScope\WebViewProfile`. Widget dan dashboard Windows berbagi data yang sama. Profil Windows ini terpisah dari browser biasa. Untuk membawa data dari web, ekspor JSON dari web lalu impor melalui **Pengaturan & cadangan** pada dashboard Windows.
+Data aplikasi Windows tersimpan dalam profil lokal `%LOCALAPPDATA%\DinoScope\WebViewProfile`. Widget dan dashboard Windows berbagi data yang sama. Profil Windows ini terpisah dari browser biasa. Untuk membawa data dari web, ekspor cadangan `.dinoscope` dari web lalu impor melalui **Pengaturan & cadangan** pada dashboard Windows. Cadangan JSON lama tetap dapat diimpor.
 
 Semua berkas antarmuka disertakan dalam `assets`; aplikasi dapat digunakan tanpa internet. Pembaruan aplikasi Windows dilakukan dengan mengganti paket aplikasi dari rilis resmi DinoScope, tanpa menghapus profil data. Ekspor cadangan secara berkala.
 
@@ -24,6 +24,8 @@ Semua berkas antarmuka disertakan dalam `assets`; aplikasi dapat digunakan tanpa
 `SHA256SUMS.txt` memuat sidik jari SHA-256 berkas dalam paket. `BUILD.txt` mencatat commit sumber. Nilai SHA-256 untuk ZIP tersedia pada berkas `.sha256` di rilis yang sama. Nilai ini membantu memeriksa integritas unduhan, bukan sertifikasi antivirus.
 
 Paket ini belum memiliki tanda tangan digital penerbit. Windows mungkin menampilkan peringatan aplikasi yang belum dikenal. Jangan menonaktifkan perlindungan Windows. Tidak ada klaim jaminan 100% bebas virus atau kerentanan; sumber terbuka dan hasil build tersedia untuk diperiksa.
+
+Jalur gratis melalui paket MSIX di Microsoft Store dijelaskan dalam [panduan penerbit](https://github.com/dinnnnosaurs/DinoScope/blob/main/native/SIGNING.md). Jalur itu masih memerlukan verifikasi akun penerbit dan pemeriksaan Store. Penyiapan MSIX tidak mengubah status tanda tangan paket ZIP ini.
 
 ## Perlindungan aplikasi
 
