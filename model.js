@@ -1,4 +1,7 @@
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+export const MAX_MATERIAL_SIZE = 25 * 1024 * 1024;
+export const MAX_MATERIAL_TOTAL = 100 * 1024 * 1024;
+export const MATERIAL_TYPES = { pdf: 'application/pdf', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
 export const STATUSES = {
   todo: { label: 'Belum dimulai', color: 'gray' },
   progress: { label: 'Dikerjakan', color: 'blue' },
@@ -39,7 +42,7 @@ export function createInitialState(now = new Date()) {
     ['Rapikan catatan kuliah', 'Ringkas materi penting agar mudah dicari kembali.', 'kuliah', 'done', 'medium', -1, 'Saya', []],
     ['Bersihkan kamar kos', 'Rapikan meja belajar dan bersihkan lantai.', 'kos', 'done', 'low', -2, 'Saya', []],
   ];
-  return {
+  return validateState({
     schemaVersion: SCHEMA_VERSION, workspace: 'Ruang saya', updatedAt: stamp,
     projects: [
       { id: 'kuliah', name: 'Perkuliahan', color: 'violet', description: 'Tugas, kuis, praktikum, dan ujian.', sample: true },
@@ -51,7 +54,7 @@ export function createInitialState(now = new Date()) {
       due: offsetDate(x[5], now), assignee: x[6], subtasks: x[7].map((s, j) => ({ id: `sub-${i}-${j}`, text: s[0], done: s[1] })),
       createdAt: stamp, updatedAt: stamp, completedAt: x[3] === 'done' ? stamp : '', sample: true,
     })),
-    notes: [{ id: 'catatan-contoh', title: 'Mulai dari sini', body: '# Selamat datang di DinoScope\n\nSatu ruang untuk kuliah yang tertata dan hidup ngekos yang lebih tenang.\n\n## Isi ruang kerjamu\n- Catat tugas dan tenggat kuliah.\n- Susun jadwal perkuliahan mingguan.\n- Pantau pemasukan, pengeluaran, dan tagihan kos.\n- Tulis ide serta ringkasan materi di Catatan.\n- Gunakan timer fokus saat belajar.\n\n## Simpan cadangan\nData tersimpan di browser ini. Ekspor data secara berkala untuk membuat cadangan. Impor cadangan untuk pindah perangkat.\n\nSemua isi awal adalah contoh. Klik Hapus contoh untuk memulai dari ruang kosong.', createdAt: stamp, updatedAt: stamp, sample: true }],
+    notes: [{ id: 'catatan-contoh', title: 'Mulai dari sini', body: '# Selamat datang di DinoScope\n\nDinosaurus Boleh Punah, Rencanamu Jangan\n\n## Isi ruang kerjamu\n- Catat tugas dan tenggat kuliah.\n- Susun jadwal perkuliahan mingguan.\n- Pantau pemasukan, pengeluaran, dan tagihan kos.\n- Tulis ide serta ringkasan materi di Catatan.\n- Gunakan timer fokus saat belajar.\n\n## Simpan cadangan\nData tersimpan di browser ini. Ekspor data secara berkala untuk membuat cadangan. Impor cadangan untuk pindah perangkat.\n\nSemua isi awal adalah contoh. Klik Hapus contoh untuk memulai dari ruang kosong.', createdAt: stamp, updatedAt: stamp, sample: true }],
     monthlyBudget: 1200000, budgetIsSample: true,
     classes: [
       { id: 'kelas-1', title: 'Statistika Dasar', day: 1, start: '08:00', end: '09:40', location: 'Ruang A.201', lecturer: 'Dosen pengampu', color: 'violet', sample: true },
@@ -75,7 +78,7 @@ export function createInitialState(now = new Date()) {
       { id: 'belanja-3', title: 'Isi ulang galon', quantity: '1 galon', amount: 7000, checked: true, sample: true },
     ],
     sessions: [],
-  };
+  });
 }
 function plain(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function str(value, max, required = false) {
@@ -98,7 +101,7 @@ function timestamp(value, empty = false) {
   return value;
 }
 export function validateState(input) {
-  if (!plain(input) || input.schemaVersion !== SCHEMA_VERSION) throw new Error('Versi data belum didukung.');
+  if (!plain(input) || ![1, SCHEMA_VERSION].includes(input.schemaVersion)) throw new Error('Versi data belum didukung.');
   const projectIds = new Set(), taskIds = new Set(), noteIds = new Set();
   const projects = list(input.projects, 200).map(p => {
     if (!plain(p) || !COLORS.includes(p.color)) throw new Error('Data proyek tidak valid.');
@@ -119,9 +122,25 @@ export function validateState(input) {
       createdAt: timestamp(t.createdAt), updatedAt: timestamp(t.updatedAt), completedAt: timestamp(t.completedAt, true), sample: t.sample === true,
     };
   });
+  const fileIds = new Set(); let totalFileSize = 0;
   const notes = list(input.notes, 1000).map(n => {
     if (!plain(n)) throw new Error('Catatan tidak valid.');
-    return { id: id(n.id, noteIds), title: str(n.title, 300, true), body: str(n.body, 100000), createdAt: timestamp(n.createdAt), updatedAt: timestamp(n.updatedAt), sample: n.sample === true };
+    const noteId = id(n.id, noteIds), createdAt = timestamp(n.createdAt), updatedAt = timestamp(n.updatedAt);
+    const legacyBody = str(n.body ?? '', 100000);
+    const pageIds = new Set();
+    const pages = list(n.pages ?? (legacyBody ? [{ id: noteId.slice(0, 95) + '-legacy', title: 'Catatan awal', body: legacyBody, createdAt, updatedAt }] : []), 200).map(page => {
+      if (!plain(page)) throw new Error('Isi catatan tidak valid.');
+      return { id: id(page.id, pageIds), title: str(page.title, 300, true), body: str(page.body, 100000), createdAt: timestamp(page.createdAt), updatedAt: timestamp(page.updatedAt) };
+    });
+    const files = list(n.files ?? [], 100).map(file => {
+      if (!plain(file) || !Object.hasOwn(MATERIAL_TYPES, file.format) || !Number.isSafeInteger(file.size) || file.size < 1 || file.size > MAX_MATERIAL_SIZE) throw new Error('Data berkas materi tidak valid.');
+      const name = str(file.name, 255, true);
+      if (name.split('.').pop().toLowerCase() !== file.format) throw new Error('Nama dan format berkas tidak sesuai.');
+      totalFileSize += file.size;
+      if (totalFileSize > MAX_MATERIAL_TOTAL) throw new Error('Total berkas materi maksimal 100 MB per ruang kerja.');
+      return { id: id(file.id, fileIds), name, format: file.format, size: file.size, createdAt: timestamp(file.createdAt) };
+    });
+    return { id: noteId, title: str(n.title, 300, true), body: pages.map(page => page.body).join('\n\n').slice(0, 100000), pages, files, createdAt, updatedAt, sample: n.sample === true };
   });
   const classIds = new Set(), txIds = new Set(), billIds = new Set(), shopIds = new Set(), sessionIds = new Set();
   const classes = list(input.classes, 300).map(c => {
@@ -181,11 +200,11 @@ export function taskProgressSummary(state, month, projectId = '') {
   };
 }
 export function createBackup(state, now = new Date()) {
-  return { format: 'ruang-kerja-backup', version: 1, exportedAt: now.toISOString(), state: validateState(state) };
+  return { format: 'ruang-kerja-backup', version: 2, exportedAt: now.toISOString(), state: validateState(state) };
 }
 export function parseBackup(text) {
   const backup = JSON.parse(text);
-  if (!plain(backup) || backup.format !== 'ruang-kerja-backup' || backup.version !== 1) throw new Error('Pilih berkas cadangan Ruang Kerja yang sesuai.');
+  if (!plain(backup) || backup.format !== 'ruang-kerja-backup' || ![1, 2].includes(backup.version)) throw new Error('Pilih berkas cadangan Ruang Kerja yang sesuai.');
   return validateState(backup.state);
 }
 export function filteredTasks(state, ui, today = todayISO()) {

@@ -1,1 +1,1 @@
-export const siteAssets = ['island.html', 'island.css', 'island.js', 'index.html', 'styles.css', 'app.js', 'desktop.js', 'model.js', 'manifest.webmanifest', 'icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
+export const siteAssets = ['island.html', 'island.css', 'island.js', 'index.html', 'styles.css', 'app.js', 'desktop.js', 'model.js', 'manifest.webmanifest', 'notes.js', 'notes.css', 'material-store.js', 'timer-model.js', 'icons/favicon-32.png', 'icons/favicon-64.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];

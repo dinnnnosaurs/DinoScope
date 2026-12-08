@@ -2,7 +2,7 @@
   "id": "./",
   "name": "DinoScope",
   "short_name": "DinoScope",
-  "description": "Tugas, jadwal kuliah, catatan, uang saku, tagihan kos, belanja, dan timer fokus dalam satu aplikasi pribadi.",
+  "description": "Dinosaurus Boleh Punah, Rencanamu Jangan",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
@@ -10,15 +10,62 @@
   "background_color": "#fcfcfd",
   "theme_color": "#6954d9",
   "prefer_related_applications": false,
-  "categories": ["education", "productivity", "lifestyle"],
+  "categories": [
+    "education",
+    "productivity",
+    "lifestyle"
+  ],
   "icons": [
-    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Tugas kuliah", "short_name": "Tugas", "url": "./#tasks", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Uang saku", "url": "./#finance", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Timer fokus", "url": "./#focus", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Tugas kuliah",
+      "short_name": "Tugas",
+      "url": "./#tasks",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Uang saku",
+      "url": "./#finance",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Timer fokus",
+      "url": "./#focus",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -6,15 +6,17 @@
   <meta name="theme-color" content="#6954d9">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="description" content="DinoScope — satu ruang untuk tugas, jadwal kuliah, catatan, uang saku, tagihan kos, daftar belanja, dan timer fokus.">
+  <meta name="description" content="DinoScope — Dinosaurus Boleh Punah, Rencanamu Jangan">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>DinoScope · Ruang Kerja Mahasiswa</title>
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="./icons/favicon-64.png" type="image/png" sizes="64x64">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./island.css">
+  <link rel="stylesheet" href="./notes.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -32,6 +34,7 @@
   <dialog id="desktop-dialog" class="modal" aria-labelledby="desktop-dialog-title"></dialog>
   <div id="desktop-update" class="desktop-update" role="status" hidden></div>
   <div id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <input id="material-files" type="file" accept=".pdf,.ppt,.pptx" multiple hidden>
   <input id="import-file" type="file" accept=".json,application/json" hidden>
   <noscript>Aplikasi ini memerlukan JavaScript. Aktifkan JavaScript di browser untuk mengelola tugas.</noscript>
 </body>

@@ -85,3 +85,13 @@ Antarmuka dapat digunakan melalui sentuhan atau papan ketik. Alternatif geser ka
 ## Progres bulanan dan warna pastel
 
 Halaman tugas menampilkan persentase tugas selesai menurut bulan tenggat. Pilih bulan atau buka ringkasan 12 bulan; filter proyek juga berlaku pada ringkasan. Tugas tanpa tenggat tidak masuk persentase. Filter status, prioritas, dan pencarian hanya mengubah daftar tugas, sehingga pembagi persentase tetap konsisten. Jadwal mingguan memakai tujuh warna pastel berbeda untuk Senin sampai Minggu.
+
+## DinoScope 1.4 — identitas, timer, dan materi kuliah
+
+Tagline resmi: **Dinosaurus Boleh Punah, Rencanamu Jangan**. Logo pengguna digunakan untuk navigasi, favicon, ikon pemasangan, dan paket Windows.
+
+Timer menempatkan angka di tengah lingkaran. **Atur durasi** mengubah fokus, istirahat singkat, dan istirahat panjang masing-masing 1–180 menit; pilihan disimpan pada perangkat dan ikut cadangan. Mengubah durasi mode aktif mengulang sesi dalam keadaan jeda.
+
+Pada **Catatan**, buat satu kumpulan dengan nama mata kuliah. Setiap kumpulan dapat menampung hingga 200 catatan teks terpisah dan 100 berkas PDF/PPT/PPTX. Batas berkas 25 MB, dengan total 100 MB per ruang kerja, mengikuti kuota browser. Berkas disimpan dalam IndexedDB pada perangkat, tanpa diunggah ke GitHub, dan dapat diunduh untuk dibuka. Ini tidak menyediakan sinkronisasi antarperangkat atau pembaca PowerPoint di dalam web.
+
+Pembaruan data versi 1 ke 2 otomatis mengubah isi catatan lama menjadi Catatan awal di bawah judul yang sama. Ekspor JSON versi 2 menyertakan seluruh berkas dan durasi timer, dengan batas impor cadangan 150 MB. Cadangan versi 1 tetap diterima. Pemulihan memeriksa metadata, ukuran, format, dan seluruh isi berkas sebelum mengganti ruang kerja; salinan data saat ini diunduh terlebih dahulu. ID berkas baru dibuat saat pemulihan agar berkas lama tidak ditimpa sebelum penyimpanan berhasil.

@@ -12,9 +12,12 @@ internal static class DesktopPolicy
     private static readonly HashSet<string> Paths = new(StringComparer.Ordinal)
     {
         "/", "/index.html", "/island.html", "/app.js", "/desktop.js", "/island.js", "/model.js",
-        "/styles.css", "/island.css", "/manifest.webmanifest", "/sw.js", "/icon.svg",
+        "/styles.css", "/island.css", "/notes.css", "/notes.js", "/material-store.js", "/timer-model.js", "/manifest.webmanifest", "/sw.js",
+        "/icons/favicon-32.png", "/icons/favicon-64.png",
         "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png"
     };
+
+    internal static bool AllowedDownloadName(string name) => new[] { ".json", ".txt", ".pdf", ".ppt", ".pptx" }.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase);
 
     internal static bool OwnOrigin(Uri uri) => uri.Scheme == "https" && uri.Host == "dinoscope.example" && uri.Port == 443 && string.IsNullOrEmpty(uri.UserInfo);
     internal static bool TrustedDocument(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && OwnOrigin(uri) && (uri.AbsolutePath is "/" or "/index.html" or "/island.html");
@@ -53,6 +56,10 @@ internal static class DesktopPolicy
             Check(!TrustedDocument("file:///C:/Windows/System32/cmd.exe"));
             Check(!TrustedDocument("https://dinoscope.example:444/island.html"));
             Check(AllowedResource(Origin + "/icons/icon-192.png"));
+            Check(AllowedResource(Origin + "/material-store.js"));
+            Check(AllowedDownloadName("kuliah.pptx"));
+            Check(AllowedDownloadName("materi.PDF"));
+            Check(!AllowedDownloadName("materi.pdf.exe"));
             Check(!AllowedResource(Origin + "/../native/DesktopPolicy.cs"));
             Check(!AllowedResource("https://external.test/tracker.js"));
             Check(TryMessage(Origin + "/island.html", "{\"type\":\"resize\",\"expanded\":true}", out _));
