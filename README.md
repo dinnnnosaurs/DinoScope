@@ -1,0 +1,77 @@
+# DinoScope
+
+Web publik: https://dinnnnosaurs.github.io/DinoScope/
+Repositori sumber: https://github.com/dinnnnosaurs/DinoScope
+
+Dashboard pribadi berbahasa Indonesia untuk mahasiswa yang tinggal di kos. Aplikasi statis tanpa dependensi atau layanan basis data eksternal.
+
+## Pasang sebagai aplikasi desktop
+
+Versi 1.1 dapat dipasang sebagai Progressive Web App (PWA) melalui Chrome atau Microsoft Edge pada komputer. Aplikasi mendapat ikon dan jendela sendiri; mesin browser tetap menjadi bagian dari aplikasinya. Tidak ada pemasang EXE atau kode native tambahan.
+
+1. Buka https://dinnnnosaurs.github.io/DinoScope/ melalui HTTPS.
+2. Tekan **Pasang aplikasi** pada Beranda atau bagian bawah navigasi.
+3. Tunggu status **Siap dipakai tanpa internet**.
+4. Tekan **Pasang sekarang**, lalu konfirmasikan pemasangan browser. Jika tombol belum tersedia, gunakan ikon pemasangan di bilah alamat browser.
+5. Buka aplikasi melalui ikon atau menu Start. Simpan cadangan berkala dengan Ekspor data.
+
+Pemasangan memakai data browser yang sama: tugas dan catatan yang sudah dibuat tidak dipindahkan ke server. Membuka dengan browser atau profil yang berbeda menggunakan tempat penyimpanan berbeda.
+
+Seluruh aset yang dibutuhkan untuk menjalankan ketujuh alat disimpan oleh service worker. Setelah status offline siap, aplikasi dapat dibuka ulang tanpa koneksi. Saat pembaruan siap, pengguna diminta menyimpan suntingan sebelum memuat versi baru. Pembaruan tidak menghapus isi `localStorage`.
+
+## Perlindungan yang diterapkan
+
+- HTTPS untuk distribusi dari GitHub Pages; pemasangan tetap memakai lingkungan terbatas milik browser.
+- Kebijakan konten membatasi skrip, pekerja latar, manifest, dan koneksi ke asal aplikasi sendiri; objek, formulir keluar, bingkai, dan penggantian URL dasar diblokir.
+- Tanpa pustaka runtime pihak ketiga, analitik, izin administrator, akses shell, kamera, mikrofon, atau akses menyeluruh ke berkas komputer.
+- Cache dibatasi ke daftar aset aplikasi; data pribadi dan halaman jadwal seminar tidak dimasukkan. Pembersihan cache hanya menyentuh cache milik DinoScope.
+- Cadangan divalidasi sebelum diimpor dan teks pengguna ditampilkan sebagai teks, termasuk pada pratinjau catatan.
+
+Pemeriksaan kode dan pengujian ini bukan sertifikasi antivirus atau jaminan mutlak bebas kerentanan. Keamanan juga bergantung pada browser, sistem operasi, serta pengamanan akun GitHub pemilik sumber. Tetap gunakan pembaruan resmi browser dan sistem operasi.
+
+## Fitur
+
+- **Tugas & proyek:** papan Kanban dengan geser kartu, daftar, kalender, pencarian, filter, prioritas, penanggung jawab, dan subtugas.
+- **Jadwal kuliah:** jadwal mingguan, waktu, ruang, dosen, serta peringatan ketika jadwal beririsan.
+- **Catatan:** penyunting teks dan pratinjau judul, daftar, ceklis, serta teks tebal.
+- **Uang saku:** pemasukan dan pengeluaran, kategori, filter bulan, anggaran bulanan, serta arus kas bersih.
+- **Tagihan kos:** tagihan berulang, penyesuaian akhir bulan, status lunas per periode, dan pencatatan pembayaran ke pengeluaran.
+- **Daftar belanja:** jumlah, estimasi total, serta ceklis barang yang sudah dibeli.
+- **Timer fokus:** fokus 25 menit, jeda 5/15 menit, lanjut setelah muat ulang, serta riwayat sesi.
+
+## Data pribadi
+
+Data disimpan di `localStorage` browser dengan nama `kampus-kos:workspace:v1`. GitHub hanya menyajikan kode aplikasi. Data yang dimasukkan tidak diunggah ke repositori. Tidak ada akun, sinkronisasi antarperangkat, kolaborasi langsung, atau pemberitahuan latar belakang.
+
+Gunakan **Pengaturan & cadangan → Ekspor data** secara berkala. Impor mengganti seluruh ruang kerja setelah konfirmasi dan mengunduh salinan data saat ini. Cadangan divalidasi sebelum perubahan dilakukan. Hapus contoh akan mempertahankan data yang sudah dibuat atau diubah sendiri.
+
+Arus kas menghitung pemasukan dikurangi pengeluaran pada bulan terpilih, tanpa membawa saldo bulan sebelumnya. Pembayaran tagihan dicatat pada tanggal pembayaran sebenarnya, dengan periode tagihan tersimpan terpisah. Menghapus transaksi pembayaran membuka kembali status tagihan. Ceklis belanja tidak otomatis membuat pengeluaran.
+
+## Menjalankan
+
+Pada Settings → Pages, pilih **Deploy from a branch**, cabang **main**, dan folder **/(root)**. Seluruh aset memakai alamat relatif dan ruang kerja disajikan pada akar situs DinoScope. `npm run export` juga dapat menghasilkan paket statis dalam `dist/`.
+
+Untuk pengembangan lokal, sajikan direktori ini dengan server HTTP statis. Membuka langsung melalui `file://` tidak disarankan karena modul JavaScript dan kebijakan penyimpanan browser.
+
+## Pemeriksaan
+
+```sh
+npm test
+npm run check
+npm run export
+```
+
+Tidak ada dependensi runtime atau tahap kompilasi. Setelah mengubah aset aplikasi, jalankan `npm run build:offline` untuk memperbarui sidik jari cache `sw.js`; `npm run check` menolak paket offline yang tidak cocok dengan sumbernya. Ikon dapat dibuat ulang menggunakan `python scripts/generate-icons.py` (memerlukan Pillow hanya pada lingkungan pengembangan).
+
+Berkas runtime: `index.html`, `styles.css`, `app.js`, `desktop.js`, `model.js`, `sw.js`, `manifest.webmanifest`, `icon.svg`, dan direktori `icons/`.
+
+## Pintasan
+
+| Tombol | Fungsi |
+| --- | --- |
+| N | Buat tugas |
+| / | Cari |
+| Ctrl/⌘ K | Buka pencarian |
+| Esc | Tutup dialog |
+
+Antarmuka dapat digunakan melalui sentuhan atau papan ketik. Alternatif geser kartu tersedia pada pemilih status di detail tugas dan tampilan daftar. Tidak memakai gambar, fon, analitik, atau skrip dari layanan pihak ketiga.
