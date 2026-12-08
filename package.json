@@ -1,0 +1,12 @@
+{
+  "name": "dinoscope",
+  "private": true,
+  "version": "1.2.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build:offline": "node scripts/build-offline.mjs",
+    "export": "node scripts/export-site.mjs",
+    "check": "node --check app.js && node --check desktop.js && node --check island.js && node --check sw.js && node scripts/build-offline.mjs --check"
+  }
+}

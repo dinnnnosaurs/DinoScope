@@ -1,0 +1,5 @@
+dist/
+native/bin/
+native/obj/
+artifacts/
+*.user

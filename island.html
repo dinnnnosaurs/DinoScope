@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6954d9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="DinoScope — satu ruang untuk tugas, jadwal kuliah, catatan, uang saku, tagihan kos, daftar belanja, dan timer fokus.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>DinoScope · Ruang Kerja Mahasiswa</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./island.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body class="island-only">
+  <a class="skip-link" href="#dynamic-island">Langsung ke widget</a>
+  <div id="app"></div>
+  <section id="dynamic-island" aria-label="DinoScope Dynamic Island" hidden></section>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+  <dialog id="task-dialog" class="drawer" aria-labelledby="task-dialog-title"></dialog>
+  <dialog id="project-dialog" class="modal" aria-labelledby="project-dialog-title"></dialog>
+  <dialog id="note-dialog" class="modal note-modal" aria-labelledby="note-dialog-title"></dialog>
+  <dialog id="settings-dialog" class="modal" aria-labelledby="settings-dialog-title"></dialog>
+  <dialog id="help-dialog" class="modal" aria-labelledby="help-dialog-title"></dialog>
+  <dialog id="confirm-dialog" class="modal confirm-modal" aria-labelledby="confirm-dialog-title"></dialog>
+  <dialog id="tool-dialog" class="modal" aria-labelledby="tool-dialog-title"></dialog>
+  <dialog id="desktop-dialog" class="modal" aria-labelledby="desktop-dialog-title"></dialog>
+  <div id="desktop-update" class="desktop-update" role="status" hidden></div>
+  <div id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <div class="island-stage-hint"><strong>DinoScope Island</strong>Mode ringkas di jendela ini. Untuk widget yang melayang di atas aplikasi Windows, gunakan versi Windows.<br><a href="./index.html">Buka ruang kerja lengkap</a></div>
+  <noscript>Aplikasi ini memerlukan JavaScript. Aktifkan JavaScript di browser untuk mengelola tugas.</noscript>
+</body>
+</html>

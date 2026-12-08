@@ -5,6 +5,12 @@ Repositori sumber: https://github.com/dinnnnosaurs/DinoScope
 
 Dashboard pribadi berbahasa Indonesia untuk mahasiswa yang tinggal di kos. Aplikasi statis tanpa dependensi atau layanan basis data eksternal.
 
+## Dynamic Island di Windows
+
+Versi Windows terpisah pada `native/` menyediakan widget yang benar-benar melayang di atas jendela lain, bentuk pil yang membuka saat disorot, ikon tray, pintasan Ctrl+Alt+Space, dan dashboard lengkap. Baca [panduan Windows](native/README-WINDOWS.md) untuk pemasangan, pemindahan data dari web, dan batas pemeriksaan keamanan. Sumber web serta widget menggunakan data dan logika tugas yang sama; profil Windows terpisah dari profil browser.
+
+Pratinjau panel dapat dibuka pada `island.html`. Pratinjau web berada di dalam jendela browser; kemampuan melayang lintas aplikasi disediakan oleh versi Windows.
+
 ## Pasang sebagai aplikasi desktop
 
 Versi 1.1 dapat dipasang sebagai Progressive Web App (PWA) melalui Chrome atau Microsoft Edge pada komputer. Aplikasi mendapat ikon dan jendela sendiri; mesin browser tetap menjadi bagian dari aplikasinya. Tidak ada pemasang EXE atau kode native tambahan.
