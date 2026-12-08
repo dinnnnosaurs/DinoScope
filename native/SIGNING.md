@@ -1,6 +1,6 @@
 # DinoScope — jalur gratis melalui Microsoft Store
 
-**Status: penyiapan paket MSIX. Akun penerbit, identitas paket, pemeriksaan Store, dan tanda tangan resmi masih menunggu penyelesaian.** Rilis ZIP GitHub tetap belum bertanda tangan. Tidak ada sertifikat penerbit yang telah diterbitkan atas nama pemilik.
+**Status: identitas paket dari Partner Center sudah dikonfigurasi; paket MSIX disiapkan untuk pengajuan.** Pemeriksaan Store dan tanda tangan resmi belum selesai. Rilis ZIP GitHub tetap belum bertanda tangan. Tidak ada sertifikat pribadi yang diterbitkan oleh proses build ini.
 
 ## Pendaftaran penerbit
 
@@ -19,7 +19,7 @@ Rujukan: [pendaftaran individu gratis](https://learn.microsoft.com/en-us/windows
 
 ### Pemeriksaan awal tanpa identitas penerbit
 
-Pada GitHub Actions **Build DinoScope Windows Island**, setiap build memeriksa paket awal menggunakan identitas CI. Hasilnya berada dalam artefak **DinoScope-Store-preflight**, terpisah dari ZIP publik. Ini hanya membuktikan proses pengemasan berjalan; bukan penerbit terverifikasi atau aplikasi yang sudah lolos sertifikasi.
+Sebelum identitas penerbit dikonfigurasi, GitHub Actions memakai identitas CI dan menghasilkan artefak **DinoScope-Store-preflight**. Mode ini hanya membuktikan proses pengemasan berjalan; bukan penerbit terverifikasi atau aplikasi yang sudah lolos sertifikasi. Setelah `native/store/identity.json` tersedia, build otomatis menggunakan identitas tersebut untuk menghasilkan bahan pengajuan.
 
 Untuk menjalankan di Windows setelah build dan ekspor antarmuka:
 
@@ -29,21 +29,25 @@ Untuk menjalankan di Windows setelah build dan ekspor antarmuka:
 
 ### Paket final untuk pengajuan
 
-Setelah tiga nilai identitas tersedia, buka Actions → **Build DinoScope Windows Island → Run workflow**. Isi ketiga kolom `store_identity_name`, `store_publisher`, dan `store_publisher_display_name`. Hasil unsigned berada pada artefak **DinoScope-Store-submission**. Jangan mengisi sebagian kolom: build menolak identitas yang tidak lengkap.
+Tiga nilai publik dari Partner Center disimpan dalam [`store/identity.json`](store/identity.json), sesuai yang diberikan pemilik. Nama penerbit tampilan mengikuti `PublisherDisplayName` dari Partner Center; Publisher tidak ditebak dari nama legal. Berkas ini tidak mengandung kunci privat, kata sandi, atau token akses.
+
+Build pada cabang main secara otomatis menghasilkan artefak **DinoScope-Store-submission**. Untuk membuat ulang, buka Actions → **Build DinoScope Windows Island → Run workflow** dan biarkan ketiga kolom identitas kosong agar memakai konfigurasi repositori. Jika perlu mengganti identitas untuk build tertentu, isi ketiga kolom `store_identity_name`, `store_publisher`, dan `store_publisher_display_name` sekaligus. Build menolak isian yang hanya sebagian.
 
 Atau jalankan dari akar repositori di Windows:
 
 ```powershell
 $parameters = @{
-    IdentityName = 'GANTI_DENGAN_PACKAGE_IDENTITY_NAME'
-    Publisher = 'CN=GANTI_DENGAN_PUBLISHER_DARI_PARTNER_CENTER'
-    PublisherDisplayName = 'GANTI_DENGAN_PUBLISHER_DISPLAY_NAME'
+    IdentityName = 'dinnnosaurs.DinoScope'
+    Publisher = 'CN=4E97D4DE-210D-4CBE-8AF7-D18572496701'
+    PublisherDisplayName = 'dinnnosaurs'
     Version = '1.5.0.0'
 }
 .\scripts\Build-StorePackage.ps1 @parameters
 ```
 
 Gunakan direktori keluaran baru untuk setiap build. Empat bagian versi diperlukan; bagian terakhir `0`, dan versi harus dinaikkan untuk pembaruan. Nama tampilan manifest harus sesuai nama yang direservasi. Paket final tidak dapat diselesaikan hanya dengan nama legal penerbit: ketiga nilai identitas Partner Center diperlukan.
+
+Unduh artefak **DinoScope-Store-submission**, ekstrak ZIP artefak, lalu gunakan berkas `DinoScope-1.5.0.0-x64-submission-unsigned.msix` pada bagian **Packages** di pengajuan Partner Center. ZIP artefak bukan berkas yang diunggah pada bagian Packages. `SUBMISSION.json` mencatat identitas, commit sumber, dan SHA-256 untuk pemeriksaan. Paket ini belum dimaksudkan untuk dipasang langsung oleh pengguna umum.
 
 ## Pengajuan dan batas tanda tangan
 
