@@ -17,7 +17,7 @@ internal static class DesktopPolicy
         "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png"
     };
 
-    internal static bool AllowedDownloadName(string name) => new[] { ".json", ".txt", ".pdf", ".ppt", ".pptx" }.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase);
+    internal static bool AllowedDownloadName(string name) => new[] { ".dinoscope", ".json", ".txt", ".pdf", ".ppt", ".pptx" }.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase);
 
     internal static bool OwnOrigin(Uri uri) => uri.Scheme == "https" && uri.Host == "dinoscope.example" && uri.Port == 443 && string.IsNullOrEmpty(uri.UserInfo);
     internal static bool TrustedDocument(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && OwnOrigin(uri) && (uri.AbsolutePath is "/" or "/index.html" or "/island.html");
@@ -58,6 +58,7 @@ internal static class DesktopPolicy
             Check(AllowedResource(Origin + "/icons/icon-192.png"));
             Check(AllowedResource(Origin + "/material-store.js"));
             Check(AllowedDownloadName("kuliah.pptx"));
+            Check(AllowedDownloadName("cadangan.dinoscope"));
             Check(AllowedDownloadName("materi.PDF"));
             Check(!AllowedDownloadName("materi.pdf.exe"));
             Check(!AllowedResource(Origin + "/../native/DesktopPolicy.cs"));

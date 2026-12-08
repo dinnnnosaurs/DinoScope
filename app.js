@@ -1,5 +1,5 @@
 import { createNotesController } from './notes.js';
-import { createFullBackup, parseFullBackup, rekeyImportedMaterials, writeMaterials, deleteMaterials, MAX_BACKUP_SIZE } from './material-store.js';
+import { createBackupArchive, parseBackupFile, rekeyImportedMaterials, writeMaterials, deleteMaterials, MAX_ARCHIVE_SIZE } from './material-store.js';
 import { DEFAULT_DURATIONS, validateDurations, freshTimer } from './timer-model.js';
 import { createIslandController } from './island.js';
 import { createDesktopController } from './desktop.js';
@@ -128,7 +128,7 @@ function download(name, content, type = 'application/json') {
   const a = document.createElement('a'); a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
-async function exportData() {try{const backup=await createFullBackup(state);backup.timerDurations=durations;download(`dinoscope-${todayISO()}-${Date.now().toString().slice(-5)}.json`,JSON.stringify(backup));toast('Cadangan lengkap, termasuk berkas materi, sudah diunduh.');return true;}catch(error){toast(`Cadangan belum dibuat. ${error.message}`);return false;}}
+async function exportData() {try{const backup=await createBackupArchive(state,durations);download(`dinoscope-${todayISO()}-${Date.now().toString().slice(-5)}.dinoscope`,backup,'application/octet-stream');toast('Cadangan lengkap, termasuk berkas materi, sudah diunduh.');return true;}catch(error){toast(`Cadangan belum dibuat. ${error.message}`);return false;}}
 function confirmAction(title, text, label = 'Lanjutkan', danger = false) {
   const d = $('#confirm-dialog');
   d.innerHTML = `<form method="dialog"><div class="dialog-head"><h2 id="confirm-dialog-title">${esc(title)}</h2><button class="icon-btn" value="cancel" aria-label="Tutup">${icon('close')}</button></div><div class="dialog-body"><p>${esc(text)}</p></div><div class="dialog-foot"><button class="btn" value="cancel" autofocus>Batal</button><button class="btn ${danger ? 'danger' : 'primary'}" value="confirm">${esc(label)}</button></div></form>`;
@@ -407,10 +407,10 @@ document.addEventListener('submit',async event=>{
 });
 $('#import-file').addEventListener('change',async event=>{
   const file=event.target.files[0];event.target.value='';if(!file)return;
-  if(file.size>MAX_BACKUP_SIZE){toast('Berkas terlalu besar. Maksimal cadangan 150 MB.');return;}
+  if(file.size>MAX_ARCHIVE_SIZE){toast('Cadangan melebihi kapasitas ruang kerja 1 GB.');return;}
   let staged;
   try{
-    const parsed=parseFullBackup(await file.text());
+    const parsed=await parseBackupFile(file);
     if(!await confirmAction('Impor cadangan?',`Ruang kerja akan diganti dengan ${parsed.state.tasks.length} tugas, ${parsed.state.notes.length} kumpulan catatan, dan ${parsed.items.length} berkas materi. Salinan data saat ini akan diunduh terlebih dahulu.`,'Unduh salinan & impor'))return;
     if(!await exportData())return;
     staged=rekeyImportedMaterials(parsed);await writeMaterials(staged.items);

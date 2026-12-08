@@ -1,6 +1,6 @@
 export const SCHEMA_VERSION = 2;
-export const MAX_MATERIAL_SIZE = 25 * 1024 * 1024;
-export const MAX_MATERIAL_TOTAL = 100 * 1024 * 1024;
+export const MAX_MATERIAL_SIZE = 100 * 1024 * 1024;
+export const MAX_MATERIAL_TOTAL = 1024 * 1024 * 1024;
 export const MATERIAL_TYPES = { pdf: 'application/pdf', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
 export const STATUSES = {
   todo: { label: 'Belum dimulai', color: 'gray' },
@@ -137,7 +137,7 @@ export function validateState(input) {
       const name = str(file.name, 255, true);
       if (name.split('.').pop().toLowerCase() !== file.format) throw new Error('Nama dan format berkas tidak sesuai.');
       totalFileSize += file.size;
-      if (totalFileSize > MAX_MATERIAL_TOTAL) throw new Error('Total berkas materi maksimal 100 MB per ruang kerja.');
+      if (totalFileSize > MAX_MATERIAL_TOTAL) throw new Error('Total berkas maksimal 1 GB per ruang kerja.');
       return { id: id(file.id, fileIds), name, format: file.format, size: file.size, createdAt: timestamp(file.createdAt) };
     });
     return { id: noteId, title: str(n.title, 300, true), body: pages.map(page => page.body).join('\n\n').slice(0, 100000), pages, files, createdAt, updatedAt, sample: n.sample === true };

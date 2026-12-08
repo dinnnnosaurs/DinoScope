@@ -165,7 +165,7 @@ internal sealed class DesktopWindow : Form
                 if (!DesktopPolicy.TrustedDocument(core.Source)) { args.Cancel = true; return; }
                 var name = Path.GetFileName(args.ResultFilePath);
                 if (!DesktopPolicy.AllowedDownloadName(name)) { args.Cancel = true; return; }
-                using var picker = new SaveFileDialog { FileName = name, Filter = "Berkas DinoScope|*.json;*.txt;*.pdf;*.ppt;*.pptx", OverwritePrompt = true };
+                using var picker = new SaveFileDialog { FileName = name, Filter = "Berkas DinoScope|*.dinoscope;*.json;*.txt;*.pdf;*.ppt;*.pptx", OverwritePrompt = true };
                 if (picker.ShowDialog(this) != DialogResult.OK) { args.Cancel = true; return; }
                 args.ResultFilePath = picker.FileName; args.Handled = true;
             };
