@@ -81,3 +81,7 @@ Berkas runtime: `index.html`, `styles.css`, `app.js`, `desktop.js`, `model.js`, 
 | Esc | Tutup dialog |
 
 Antarmuka dapat digunakan melalui sentuhan atau papan ketik. Alternatif geser kartu tersedia pada pemilih status di detail tugas dan tampilan daftar. Tidak memakai gambar, fon, analitik, atau skrip dari layanan pihak ketiga.
+
+## Progres bulanan dan warna pastel
+
+Halaman tugas menampilkan persentase tugas selesai menurut bulan tenggat. Pilih bulan atau buka ringkasan 12 bulan; filter proyek juga berlaku pada ringkasan. Tugas tanpa tenggat tidak masuk persentase. Filter status, prioritas, dan pencarian hanya mengubah daftar tugas, sehingga pembagi persentase tetap konsisten. Jadwal mingguan memakai tujuh warna pastel berbeda untuk Senin sampai Minggu.

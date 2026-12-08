@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createInitialState, validateState, createBackup, parseBackup, filteredTasks, removeSamples, billDue, billPaid, financeSummary, todayISO, validDate } from '../model.js';
+import { createInitialState, validateState, createBackup, parseBackup, filteredTasks, removeSamples, billDue, billPaid, financeSummary, taskProgressSummary, todayISO, validDate } from '../model.js';
 const now=new Date('2026-12-08T12:00:00+07:00');
 const initial=()=>createInitialState(now);
 
@@ -51,4 +51,26 @@ test('clearing examples preserves edited data and projects used by personal task
 });
 test('today uses local calendar components rather than a UTC-sliced date',()=>{
   const d=new Date(2026,0,1,0,1);assert.equal(todayISO(d),'2026-01-01');
+});
+
+test('monthly progress uses deadline month and counts only completed tasks in a stable total',()=>{
+  const s=initial();
+  s.tasks=s.tasks.slice(0,5);
+  ['2026-12-01','2026-12-31','2027-01-01','','2025-12-31'].forEach((due,i)=>s.tasks[i].due=due);
+  s.tasks[0].status='done';s.tasks[0].completedAt='2027-01-02T00:00:00Z';s.tasks[1].status='review';
+  assert.deepEqual(taskProgressSummary(s,'2026-12'),{total:2,completed:1,remaining:1,percent:50,undated:1});
+  s.tasks[1].status='done';assert.equal(taskProgressSummary(s,'2026-12').percent,100);
+  s.tasks[0].status='progress';assert.equal(taskProgressSummary(s,'2026-12').percent,50);
+  assert.equal(taskProgressSummary(s,'2027-01').total,1);
+  assert.equal(taskProgressSummary(s,'2025-12').total,1);
+  assert.equal(taskProgressSummary(s,'2026-01').percent,0);
+  assert.throws(()=>taskProgressSummary(s,'2026-13'));
+});
+
+test('monthly progress respects projects and handles empty months and rounded percentages',()=>{
+  const s=initial();s.tasks=s.tasks.slice(0,4);
+  s.tasks.forEach((task,i)=>{task.due='2026-12-15';task.projectId=i===3?'kos':'kuliah';task.status=i===0?'done':'todo';});
+  assert.deepEqual(taskProgressSummary(s,'2026-12','kuliah'),{total:3,completed:1,remaining:2,percent:33,undated:0});
+  assert.deepEqual(taskProgressSummary(s,'2026-12','kos'),{total:1,completed:0,remaining:1,percent:0,undated:0});
+  assert.deepEqual(taskProgressSummary(s,'2027-01','kuliah'),{total:0,completed:0,remaining:0,percent:0,undated:0});
 });

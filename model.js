@@ -167,6 +167,19 @@ export function financeSummary(state, month) {
   const expense = records.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
   return { income, expense, balance: income - expense, records };
 }
+export function taskProgressSummary(state, month, projectId = '') {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error('Bulan progres tidak valid.');
+  const tasks = state.tasks.filter(task => !projectId || task.projectId === projectId);
+  const records = tasks.filter(task => task.due && task.due.slice(0, 7) === month);
+  const completed = records.filter(task => task.status === 'done').length;
+  return {
+    total: records.length,
+    completed,
+    remaining: records.length - completed,
+    percent: records.length ? Math.round(completed / records.length * 100) : 0,
+    undated: tasks.filter(task => !task.due).length,
+  };
+}
 export function createBackup(state, now = new Date()) {
   return { format: 'ruang-kerja-backup', version: 1, exportedAt: now.toISOString(), state: validateState(state) };
 }
