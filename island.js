@@ -1,4 +1,5 @@
 import { todayISO, filteredTasks, financeSummary, billPaid, billDue, uid } from './model.js';
+import { createMediaWidget } from './media-widget.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const rupiah = value => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(value);
@@ -20,6 +21,8 @@ const icons = {
   pause:'<path d="M8 5v14m8-14v14"/>',
   reset:'<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>',
   drag:'<path d="M8 5h.01M16 5h.01M8 12h.01M16 12h.01M8 19h.01M16 19h.01"/>',
+  media:'<path d="M9 18V5l12-2v13M9 8l12-2"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  widget:'<path d="m10 3-1 3-3 1-2 3 2 2v3l3 1 2 3h3l1-3 3-1 2-3-2-2V7l-3-1-1-3z"/><circle cx="12" cy="11" r="3"/>',
 };
 const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]||icons.today}</svg>`;
 
@@ -37,19 +40,31 @@ export function createIslandController(api) {
   const root = document.querySelector('#dynamic-island');
   const only = document.body.classList.contains('island-only');
   const native = Boolean(window.chrome?.webview && new URLSearchParams(location.search).get('native')==='1');
-  let expanded = only && !native, pinned = false, tab = 'today', leaveTimer;
+  const query=new URLSearchParams(location.search);
+  let expanded = only && (!native||query.get('expanded')==='1'), pinned = false, tab = ['today','tasks','focus','schedule','finance','shopping','notes','media','widget'].includes(query.get('tab'))?query.get('tab'):'today', leaveTimer, idleTimer, mini=false, lastActivity=0, busy=false, settingsStamp='';
   try { pinned=localStorage.getItem('kampus-kos:island-pinned')==='true'; } catch {}
   document.body.classList.toggle('native-island',native&&only);document.documentElement.classList.toggle('native-island',native&&only);
   function host(message) { if(native)window.chrome.webview.postMessage(message); }
-  function setExpanded(value) {
+  const media=only?createMediaWidget({root,native,host,refresh,notify:message=>api.notify?.(message)}):null;
+  function locked(){return Boolean(document.querySelector('dialog[open]')||root?.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'));}
+  function armIdle(){
+    clearTimeout(idleTimer);
+    if(!only)return;
+    if(native){host({type:'activity'});return;}
+    if(media?.preferences().autoHide&&!pinned)idleTimer=setTimeout(()=>{if(locked())armIdle();else setExpanded(false,true);},(media?.preferences().idleSeconds||12)*1000);
+  }
+  function setExpanded(value,small=false) {
     if(!only)return;
     clearTimeout(leaveTimer);
-    if(expanded===value)return;
-    expanded=value; refresh(); host({type:'resize',expanded});
+    if(expanded===value&&mini===small)return;
+    expanded=value; mini=!value&&small; refresh();
+    host(mini?{type:'mini'}:{type:'resize',expanded});if(!mini)armIdle();
   }
   function taskRow(t) { return `<div class="i-task"><button class="i-check" data-i-check="${esc(t.id)}" aria-label="Selesaikan ${esc(t.title)}">${svg('check')}</button><button class="i-task-name" data-i-task="${esc(t.id)}"><strong>${esc(t.title)}</strong><span class="${t.due&&t.due<todayISO()?'i-late':''}">${t.due===todayISO()?'Hari ini':dateText(t.due)}</span></button><span class="i-priority ${t.priority}" title="Prioritas ${esc(t.priority)}"></span></div>`; }
   function blank(text) {return `<div class="i-empty">${text}</div>`;}
   function content(state) {
+    if(tab==='media')return media.render();
+    if(tab==='widget')return media.settings();
     const tasks=filteredTasks(state,{scope:'tasks',sort:'due'}).filter(t=>t.status!=='done');
     const summary=financeSummary(state,todayISO().slice(0,7));
     const current=nextClass(state.classes);
@@ -77,13 +92,15 @@ export function createIslandController(api) {
     if(root.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))return;
     root.hidden=false;
     const state=api.state(),timer=api.timer();
-    root.className=`dynamic-island ${expanded?'is-expanded':'is-collapsed'} ${pinned?'is-pinned':''}`;
-    root.innerHTML=`<div class="i-head"><button class="i-brand" data-i-action="toggle" aria-expanded="${expanded}" aria-label="${expanded?'Ringkas':'Buka'} Dynamic Island"><span class="i-brand-mark"><img src="./icons/icon-192.png" alt="" width="32" height="32"></span><span><b>DinoScope</b><small>${timer.running?'Sesi fokus berjalan':'Dinosaurus Boleh Punah, Rencanamu Jangan'}</small></span></button><div class="i-collapsed-status">${timer.running?`<span class="i-running-dot"></span><span data-island-timer>${timer.text}</span>`:'<span data-island-clock></span>'}</div><div class="i-head-actions"><button class="i-icon i-drag" data-i-action="drag" aria-label="Geser widget">${svg('drag')}</button><button class="i-icon ${pinned?'selected':''}" data-i-action="pin" aria-label="${pinned?'Lepaskan sematan':'Sematkan panel terbuka'}" aria-pressed="${pinned}">${svg('pin')}</button><button class="i-icon" data-i-action="workspace" aria-label="Buka ruang kerja lengkap">${svg('expand')}</button><button class="i-icon" data-i-action="hide" aria-label="${native?'Sembunyikan ke tray':'Ringkas panel'}">${svg('close')}</button></div></div><div class="i-expanded-content" ${expanded?'':'hidden'}><div class="i-topline"><span>${new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long'}).format(new Date())}</span><time data-island-clock></time></div><nav class="i-tabs" aria-label="Alat Dynamic Island">${[['today','Ringkas'],['tasks','Tugas'],['focus','Fokus'],['schedule','Jadwal'],['finance','Keuangan'],['shopping','Belanja'],['notes','Catatan']].map(x=>`<button class="${tab===x[0]?'selected':''}" data-i-tab="${x[0]}" aria-pressed="${tab===x[0]}">${svg(x[0])}<span>${x[1]}</span></button>`).join('')}</nav><div class="i-content" id="island-content">${content(state)}</div><footer class="i-footer"><span>${native?'Tersimpan di komputer ini':'Tersimpan di browser ini'}</span><button data-i-action="workspace">Ruang kerja lengkap ${svg('expand')}</button></footer></div>`;
-    tick();
+    root.className=`dynamic-island ${expanded?'is-expanded':'is-collapsed'} ${pinned?'is-pinned':''} ${mini?'is-mini':''} ${tab==='media'?'is-media':''}`;
+    const preferences=media.preferences();root.style.setProperty('--island-scale',String(native?1:preferences.scale));
+    const stamp=JSON.stringify(preferences);if(stamp!==settingsStamp){settingsStamp=stamp;armIdle();}
+    root.innerHTML=`<div class="i-head"><button class="i-brand" data-i-action="toggle" aria-expanded="${expanded}" aria-label="${expanded?'Ringkas':'Buka'} Dynamic Island"><span class="i-brand-mark"><img src="./icons/icon-192.png" alt="" width="32" height="32"></span><span><b>DinoScope</b><small>${timer.running?'Sesi fokus berjalan':'Dinosaurus Boleh Punah, Rencanamu Jangan'}</small></span></button><div class="i-collapsed-status"><span data-island-clock></span></div><div class="i-head-actions"><button class="i-icon" data-i-tab="widget" aria-label="Pengaturan widget">${svg('widget')}</button><button class="i-icon i-drag" data-i-action="drag" aria-label="Geser widget">${svg('drag')}</button><button class="i-icon ${pinned?'selected':''}" data-i-action="pin" aria-label="${pinned?'Lepaskan sematan':'Sematkan panel terbuka'}" aria-pressed="${pinned}">${svg('pin')}</button><button class="i-icon" data-i-action="workspace" aria-label="Buka ruang kerja lengkap">${svg('expand')}</button><button class="i-icon" data-i-action="hide" aria-label="Jadikan jam mini">${svg('close')}</button></div></div><div class="i-expanded-content" ${expanded?'':'hidden'}><div class="i-topline"><span>${new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long'}).format(new Date())}</span><time data-island-clock></time></div><nav class="i-tabs" aria-label="Alat Dynamic Island">${[['media','Musik'],['today','Ringkas'],['tasks','Tugas'],['focus','Fokus'],['schedule','Jadwal'],['finance','Keuangan'],['shopping','Belanja'],['notes','Catatan']].map(x=>`<button class="${tab===x[0]?'selected':''}" data-i-tab="${x[0]}" aria-pressed="${tab===x[0]}">${svg(x[0])}<span>${x[1]}</span></button>`).join('')}</nav><div class="i-content" id="island-content">${content(state)}</div><footer class="i-footer"><span>${native?'Tersimpan di komputer ini':'Tersimpan di browser ini'}</span><button data-i-action="workspace">Ruang kerja lengkap ${svg('expand')}</button></footer></div>`;
+    media.activate(expanded&&tab==='media');tick();
   }
   function tick() {
     if(!root||root.hidden)return;
-    const timer=api.timer();
+    media?.tick();const timer=api.timer();
     root.querySelectorAll('[data-island-clock]').forEach(el=>{el.textContent=new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).replace('.',':');});
     root.querySelectorAll('[data-island-timer]').forEach(el=>{el.textContent=timer.text;});
     const ring=root.querySelector('.i-timer-progress');
@@ -95,7 +112,7 @@ export function createIslandController(api) {
   document.addEventListener('click',async event=>{
     const el=event.target.closest('[data-i-action],[data-i-tab],[data-i-check],[data-i-task],[data-i-class],[data-i-note],[data-i-bill],[data-i-shop],[data-i-phase]');
     if(!el)return;
-    if(el.dataset.iTab){tab=el.dataset.iTab;expanded=true;refresh();host({type:'resize',expanded:true});return;}
+    if(el.dataset.iTab){tab=el.dataset.iTab;expanded=true;mini=false;refresh();host({type:'resize',expanded:true});armIdle();return;}
     if(el.dataset.iCheck){api.completeTask(el.dataset.iCheck);return;}
     if(el.dataset.iTask){api.openTask(el.dataset.iTask);return;}
     if(el.dataset.iClass){api.openClass(el.dataset.iClass);return;}
@@ -105,9 +122,9 @@ export function createIslandController(api) {
     if(el.dataset.iPhase){await api.phase(el.dataset.iPhase);refresh();return;}
     const action=el.dataset.iAction;
     if(action==='toggle')setExpanded(!expanded);
-    if(action==='pin'){pinned=!pinned;try{localStorage.setItem('kampus-kos:island-pinned',String(pinned));}catch{}refresh();}
-    if(action==='hide'){if(native)host({type:'hide'});else setExpanded(false);}
-    if(action==='workspace')api.workspace(tab==='today'?'home':tab==='schedule'?'schedule':tab==='focus'?'focus':tab==='finance'?'finance':tab==='shopping'?'shopping':tab==='notes'?'notes':'tasks');
+    if(action==='pin'){pinned=!pinned;try{localStorage.setItem('kampus-kos:island-pinned',String(pinned));}catch{}host({type:'pin',value:pinned});refresh();armIdle();}
+    if(action==='hide'){pinned=false;try{localStorage.setItem('kampus-kos:island-pinned','false');}catch{}host({type:'pin',value:false});setExpanded(false,true);}
+    if(action==='workspace')api.workspace(tab==='today'?'home':tab==='schedule'?'schedule':tab==='focus'?'focus':tab==='finance'?'finance':tab==='shopping'?'shopping':tab==='notes'?'notes':tab==='media'||tab==='widget'?'home':'tasks');
     if(action==='timer-toggle'){api.toggleTimer();refresh();}
     if(action==='timer-reset'){await api.resetTimer();refresh();}
     if(action==='timer-settings')api.editTimer();
@@ -130,12 +147,21 @@ export function createIslandController(api) {
   if(native)window.chrome.webview.addEventListener('message',event=>{
     if(event.data?.type==='toggle'){setExpanded(!expanded);}
     if(event.data?.type==='navigate')api.navigate(event.data.scope);
+    if(event.data?.type==='island-navigate'&&['today','tasks','focus','schedule','finance','shopping','notes','media','widget'].includes(event.data.tab)){tab=event.data.tab;expanded=true;mini=false;refresh();}
+    if(event.data?.type==='host-status'&&typeof event.data.message==='string')api.notify?.(event.data.message);
   });
   document.addEventListener('click',event=>{
     if(event.target.closest('[data-action="open-island"]')){
       if(native)host({type:'show-island'});else location.href=new URL('./island.html',location.href).href;
     }
   });
-  if(only&&native)host({type:'resize',expanded});
+  if(only){
+    let lockTimer;
+    const syncLock=()=>{clearTimeout(lockTimer);lockTimer=setTimeout(()=>{const next=locked();if(next!==busy){busy=next;host({type:'ui-lock',value:busy});}},30);};
+    document.addEventListener('focusin',syncLock);document.addEventListener('focusout',syncLock);
+    new MutationObserver(syncLock).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+    for(const event of ['pointermove','pointerdown','keydown'])root?.addEventListener(event,()=>{if(Date.now()-lastActivity>1000){lastActivity=Date.now();armIdle();}});
+    if(native){host({type:'pin',value:pinned});host({type:'ready'});}else armIdle();
+  }
   return {refresh,tick};
 }

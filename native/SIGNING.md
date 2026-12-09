@@ -13,7 +13,7 @@ Rujukan: [pendaftaran individu gratis](https://learn.microsoft.com/en-us/windows
 
 ## Paket yang disiapkan
 
-`native/store/AppxManifest.xml` mendeklarasikan aplikasi WinForms desktop x64 dengan satu kemampuan `runFullTrust`. Ini diperlukan untuk widget/tray desktop pada izin pengguna biasa. Tidak ada permintaan izin administrator, kamera, mikrofon, atau mulai otomatis. EXE dan seluruh aset antarmuka dimasukkan ke MSIX.
+`native/store/AppxManifest.xml` mendeklarasikan aplikasi WinForms desktop x64 dengan `runFullTrust` untuk widget/tray desktop pada izin pengguna biasa dan `globalMediaControl` untuk membaca serta mengontrol sesi pemutaran Windows. Tidak ada permintaan izin administrator, kamera, mikrofon, atau mulai otomatis. EXE dan seluruh aset antarmuka dimasukkan ke MSIX. Jelaskan kedua kemampuan pada catatan sertifikasi; persetujuannya tetap merupakan pemeriksaan Microsoft.
 
 `scripts/Build-StorePackage.ps1` memakai MakeAppx dari Windows SDK dengan validasi tetap aktif. Skrip membuat ikon Store dari logo DinoScope, memeriksa ulang identitas dalam arsip serta hash payload penting, dan menghasilkan MSIX, SHA-256, serta `SUBMISSION.json`. Skrip tidak membuat sertifikat uji, tidak mengimpor kunci privat, dan tidak mengunggah paket ke Store.
 
@@ -40,14 +40,14 @@ $parameters = @{
     IdentityName = 'dinnnosaurs.DinoScope'
     Publisher = 'CN=4E97D4DE-210D-4CBE-8AF7-D18572496701'
     PublisherDisplayName = 'dinnnosaurs'
-    Version = '1.5.0.0'
+    Version = '1.6.0.0'
 }
 .\scripts\Build-StorePackage.ps1 @parameters
 ```
 
 Gunakan direktori keluaran baru untuk setiap build. Empat bagian versi diperlukan; bagian terakhir `0`, dan versi harus dinaikkan untuk pembaruan. Nama tampilan manifest harus sesuai nama yang direservasi. Paket final tidak dapat diselesaikan hanya dengan nama legal penerbit: ketiga nilai identitas Partner Center diperlukan.
 
-Unduh artefak **DinoScope-Store-submission**, ekstrak ZIP artefak, lalu gunakan berkas `DinoScope-1.5.0.0-x64-submission-unsigned.msix` pada bagian **Packages** di pengajuan Partner Center. ZIP artefak bukan berkas yang diunggah pada bagian Packages. `SUBMISSION.json` mencatat identitas, commit sumber, dan SHA-256 untuk pemeriksaan. Paket ini belum dimaksudkan untuk dipasang langsung oleh pengguna umum.
+Unduh artefak **DinoScope-Store-submission**, ekstrak ZIP artefak, lalu gunakan berkas `DinoScope-1.6.0.0-x64-submission-unsigned.msix` pada bagian **Packages** di pengajuan Partner Center. ZIP artefak bukan berkas yang diunggah pada bagian Packages. `SUBMISSION.json` mencatat identitas, commit sumber, dan SHA-256 untuk pemeriksaan. Paket ini belum dimaksudkan untuk dipasang langsung oleh pengguna umum.
 
 ## Pengajuan dan batas tanda tangan
 

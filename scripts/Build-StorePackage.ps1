@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'Store')][ValidateLength(3, 50)][ValidatePattern('^[a-zA-Z0-9.-]+$')][string]$IdentityName,
     [Parameter(Mandatory, ParameterSetName = 'Store')][ValidatePattern('^CN=.+')][string]$Publisher,
     [Parameter(Mandatory, ParameterSetName = 'Store')][ValidateLength(1, 256)][string]$PublisherDisplayName,
-    [ValidatePattern('^[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\.0$')][string]$Version = '1.5.0.0',
+    [ValidatePattern('^[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\.0$')][string]$Version = '1.6.0.0',
     [string]$BuildDirectory = 'artifacts/DinoScope-Windows',
     [string]$OutputDirectory = 'artifacts/DinoScope-Store',
     [string]$MakeAppxPath

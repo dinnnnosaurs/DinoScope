@@ -72,6 +72,7 @@ const allowedScopes = ['home', 'tasks', 'today', 'important', 'completed', 'sche
 const sidebarMedia=matchMedia('(max-width:760px)');
 const desktop = createDesktopController({notify: message => toast(message)});
 const island=createIslandController({
+  notify:message=>toast(message),
   state:()=>state,
   timer:()=>({text:timerText(),seconds:timerSeconds(),duration:timer.duration,phase:timer.phase,running:timer.running}),
   completeTask:id=>updateTaskStatus(id,'done'),openTask:taskDialog,openClass:classDialog,openNote:noteDialog,
@@ -87,6 +88,7 @@ const notes = createNotesController({state:()=>state,commit,toast,confirm:confir
 function routeFromHash() { let hash='';try{hash=decodeURIComponent(location.hash.slice(1));}catch{return 'home';}return allowedScopes.includes(hash) || (hash.startsWith('project:') && state.projects.some(p => p.id === hash.slice(8))) ? hash : 'home'; }
 try { ui.scope = routeFromHash(); const v = localStorage.getItem('kampus-kos:view'); if (['board', 'list', 'calendar'].includes(v)) ui.view = v; } catch { /* Browser storage can be disabled. */ }
 let durations={...DEFAULT_DURATIONS};
+let timerTickTimeout;
 try{const saved=localStorage.getItem(TIMER_SETTINGS);if(saved)durations=validateDurations(JSON.parse(saved));}catch{}
 const timerDefault = phase => freshTimer(phase,durations,uid());
 let timer = timerDefault('focus');
@@ -286,7 +288,13 @@ async function payBill(id,period=ui.month) {const b=state.bills.find(b=>b.id===i
 function timerSettingsDialog() {
   toolDialog('Atur durasi timer','timer-settings-form',`<p class="timer-settings-lead">Sesuaikan waktu fokus dan istirahatmu.</p><div class="timer-settings-grid">${[['focus','Fokus'],['short','Istirahat singkat'],['long','Istirahat panjang']].map(([phase,label])=>`<div class="field"><label for="duration-${phase}">${label}</label><div class="duration-input"><input id="duration-${phase}" name="${phase}" type="number" min="1" max="180" step="1" value="${durations[phase]}" required><span>menit</span></div></div>`).join('')}</div><p class="hint">1–180 menit untuk setiap mode. Mengubah durasi mode aktif akan mengulang sesi itu dalam keadaan jeda.</p>`);
 }
-function saveTimer() {try{localStorage.setItem(TIMER_STORAGE,JSON.stringify(timer));}catch{/* The timer still works while this page is open. */}}
+function saveTimer() {try{localStorage.setItem(TIMER_STORAGE,JSON.stringify(timer));}catch{/* The timer still works while this page is open. */}scheduleTimerTick();}
+function scheduleTimerTick(){
+  clearTimeout(timerTickTimeout);
+  if(document.hidden&&!timer.running)return;
+  const delay=timer.running?(document.hidden?Math.max(100,timer.endAt-Date.now()+25):1000-Date.now()%1000):60000-Date.now()%60000+20;
+  timerTickTimeout=setTimeout(()=>{tickTimer();scheduleTimerTick();},Math.min(2147483647,delay));
+}
 function updateTimerDisplay() {$$('[data-timer-display]').forEach(el=>{el.textContent=timerText();});const ring=$('.timer-progress');if(ring)ring.setAttribute('stroke-dashoffset',String(728.85*(1-timerSeconds()/timer.duration)));island.tick();document.title=timer.running?`${timerText()} · ${timer.phase==='focus'?'Fokus':'Istirahat'} · DinoScope`:'DinoScope';}
 function tickTimer() {
   if(timer.running&&timerSeconds()===0){
@@ -440,5 +448,6 @@ $('#sidebar-backdrop').addEventListener('click',()=>{document.body.classList.rem
 sidebarMedia.addEventListener('change',syncSidebarAccess);
 window.addEventListener('hashchange',()=>{ui.scope=routeFromHash();ui.query='';render();});
 window.addEventListener('storage',event=>{if(event.key===TIMER_SETTINGS&&event.newValue){try{durations=validateDurations(JSON.parse(event.newValue));}catch{}}if(event.key===TIMER_STORAGE&&event.newValue){try{const t=JSON.parse(event.newValue);if(t&&['focus','short','long'].includes(t.phase)&&typeof t.id==='string'&&t.id.length<120&&Number.isInteger(t.duration)&&t.duration>0&&t.duration<=10800&&Number.isFinite(t.remaining)&&t.remaining>=0&&t.remaining<=t.duration&&Number.isFinite(t.endAt)&&typeof t.running==='boolean'&&typeof t.taskId==='string'){timer=t;if(ui.scope==='focus')renderContent();else island.refresh();updateTimerDisplay();}}catch{}}if(event.key===STORAGE&&event.newValue){try{state=validateState(JSON.parse(event.newValue));if(!$('dialog[open]'))render();else toast('Data berubah di tab lain. Perubahanmu akan disimpan ke versi terbaru.');}catch{toast('Perubahan di tab lain belum dapat dibaca. Ekspor data sebagai cadangan.');}}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickTimer();if(!$('dialog[open]'))renderMain();}});
-render();tickTimer();setInterval(tickTimer,1000);desktop.start();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickTimer();if(!$('dialog[open]'))renderMain();}scheduleTimerTick();});
+window.addEventListener('storage',event=>{if(event.key===TIMER_STORAGE)scheduleTimerTick();});
+render();tickTimer();scheduleTimerTick();desktop.start();

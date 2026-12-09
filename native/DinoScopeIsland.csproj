@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
@@ -10,7 +10,7 @@
     <Product>DinoScope Island</Product>
     <Description>Personal workspace and floating desktop widget</Description>
     <Company>dinnnnosaurs</Company>
-    <Version>1.5.0</Version>
+    <Version>1.6.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>DinoScope.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

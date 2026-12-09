@@ -11,6 +11,8 @@ Versi Windows terpisah pada `native/` menyediakan widget yang benar-benar melaya
 
 Pratinjau panel dapat dibuka pada `island.html`. Pratinjau web berada di dalam jendela browser; kemampuan melayang lintas aplikasi disediakan oleh versi Windows.
 
+Versi 1.6 memakai pil native 248 × 40 dan jam mini 78 × 26 pada 100%, dengan penyusutan otomatis setelah tidak digunakan. Panel/ruang kerja lengkap baru memuat WebView2 saat dibuka. Tab Musik mengendalikan sesi media Windows yang mendukungnya dan menampilkan lirik sinkron LRCLIB atau LRC lokal. Lirik online awalnya mati; saat diaktifkan, hanya metadata lagu yang dikirim ke LRCLIB ketika panel musik terbuka. Ukuran, jeda jam mini, kontrol media, lirik, dan offset dapat diatur. Lihat panduan Windows untuk batas dukungan pemutar serta cara membaca laporan RAM/CPU idle CI.
+
 ## Pasang sebagai aplikasi desktop
 
 Versi 1.1 dapat dipasang sebagai Progressive Web App (PWA) melalui Chrome atau Microsoft Edge pada komputer. Aplikasi mendapat ikon dan jendela sendiri; mesin browser tetap menjadi bagian dari aplikasinya. Tidak ada pemasang EXE atau kode native tambahan.

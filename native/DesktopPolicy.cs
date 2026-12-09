@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace DinoScope;
 
-internal sealed record HostCommand(string Type, string? Scope = null, bool Expanded = false);
+internal sealed record HostCommand(string Type, string? Scope = null, bool Expanded = false, bool Value = false, IslandPreferences? Preferences = null);
 
 internal static class DesktopPolicy
 {
@@ -12,7 +12,7 @@ internal static class DesktopPolicy
     private static readonly HashSet<string> Paths = new(StringComparer.Ordinal)
     {
         "/", "/index.html", "/island.html", "/app.js", "/desktop.js", "/island.js", "/model.js",
-        "/styles.css", "/island.css", "/notes.css", "/notes.js", "/material-store.js", "/timer-model.js", "/manifest.webmanifest", "/sw.js",
+        "/styles.css", "/island.css", "/media-model.js", "/media-widget.js", "/notes.css", "/notes.js", "/material-store.js", "/timer-model.js", "/manifest.webmanifest", "/sw.js",
         "/icons/favicon-32.png", "/icons/favicon-64.png",
         "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png"
     };
@@ -26,7 +26,8 @@ internal static class DesktopPolicy
     internal static bool TryMessage(string source, string json, out HostCommand? command)
     {
         command = null;
-        if (!TrustedDocument(source) || json.Length > 1024) return false;
+        if (!TrustedDocument(source) || json.Length > 4096) return false;
+        var island = new Uri(source).AbsolutePath == "/island.html";
         try
         {
             using var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 3 });
@@ -35,14 +36,40 @@ internal static class DesktopPolicy
             var name = type.GetString();
             var keys = root.EnumerateObject().Select(p => p.Name).ToArray();
             if (keys.Distinct(StringComparer.Ordinal).Count() != keys.Length) return false;
-            if (name == "resize" && keys.Length == 2 && root.TryGetProperty("expanded", out var expanded) && expanded.ValueKind is JsonValueKind.True or JsonValueKind.False)
+            if (island && name == "resize" && keys.Length == 2 && root.TryGetProperty("expanded", out var expanded) && expanded.ValueKind is JsonValueKind.True or JsonValueKind.False)
                 command = new HostCommand(name, Expanded: expanded.GetBoolean());
             else if (name == "workspace" && keys.Length == 2 && root.TryGetProperty("scope", out var scope) && scope.ValueKind == JsonValueKind.String && Sections.Contains(scope.GetString()!))
                 command = new HostCommand(name, Scope: scope.GetString());
-            else if (keys.Length == 1 && name is "drag" or "hide" or "show-island") command = new HostCommand(name);
+            else if (keys.Length == 1 && name == "show-island") command = new HostCommand(name);
+            else if (island && keys.Length == 1 && name is "drag" or "hide" or "mini" or "activity" or "ready" or "lyrics-import" or "media-retry") command = new HostCommand(name);
+            else if (island && keys.Length == 2 && name is "pin" or "ui-lock" or "media-watch" && root.TryGetProperty("value", out var value) && value.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                command = new HostCommand(name, Value: value.GetBoolean());
+            else if (name == "island-tab" && keys.Length == 2 && root.TryGetProperty("tab", out var tab) && tab.ValueKind == JsonValueKind.String && tab.GetString() is "today" or "tasks" or "focus" or "schedule" or "finance" or "shopping" or "notes" or "media" or "widget")
+                command = new HostCommand(name, Scope: tab.GetString());
+            else if (island && name == "media-command" && keys.Length == 2 && root.TryGetProperty("action", out var action) && action.ValueKind == JsonValueKind.String && action.GetString() is "toggle" or "next" or "previous")
+                command = new HostCommand(name, Scope: action.GetString());
+            else if (island && name == "media-session" && keys.Length == 2 && root.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String && (id.GetString() == "auto" || Guid.TryParseExact(id.GetString(), "N", out _)))
+                command = new HostCommand(name, Scope: id.GetString());
+            else if (island && name == "widget-settings" && keys.Length == 2 && root.TryGetProperty("preferences", out var preferences) && TryPreferences(preferences, out var settings))
+                command = new HostCommand(name, Preferences: settings);
             return command is not null;
         }
         catch (JsonException) { return false; }
+    }
+
+    private static bool TryPreferences(JsonElement root, out IslandPreferences? preferences)
+    {
+        preferences = null;
+        if (root.ValueKind != JsonValueKind.Object) return false;
+        var properties = root.EnumerateObject().ToArray();
+        var allowed = new[] { "scale", "idleSeconds", "autoHide", "mediaEnabled", "lyricsOnline", "lyricOffsetMs" };
+        if (properties.Length != allowed.Length || properties.Select(p => p.Name).Distinct(StringComparer.Ordinal).Count() != allowed.Length || properties.Any(p => !allowed.Contains(p.Name))) return false;
+        if (root.GetProperty("scale").ValueKind != JsonValueKind.Number || root.GetProperty("idleSeconds").ValueKind != JsonValueKind.Number || root.GetProperty("lyricOffsetMs").ValueKind != JsonValueKind.Number) return false;
+        if (!root.GetProperty("scale").TryGetDouble(out var scale) || !root.GetProperty("idleSeconds").TryGetInt32(out var idle) || !root.GetProperty("lyricOffsetMs").TryGetInt32(out var offset)) return false;
+        var auto = root.GetProperty("autoHide"); var media = root.GetProperty("mediaEnabled"); var online = root.GetProperty("lyricsOnline");
+        if (auto.ValueKind is not (JsonValueKind.True or JsonValueKind.False) || media.ValueKind is not (JsonValueKind.True or JsonValueKind.False) || online.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return false;
+        preferences = new(scale, idle, auto.GetBoolean(), media.GetBoolean(), online.GetBoolean(), offset);
+        return preferences.IsValid;
     }
 
     internal static int SelfTest()
@@ -71,6 +98,19 @@ internal static class DesktopPolicy
             Check(!TryMessage(Origin + "/island.html", "{\"type\":\"shell\",\"command\":\"anything\"}", out _));
             Check(!TryMessage(Origin + "/island.html", "{\"type\":\"hide\",\"path\":\"C:/\"}", out _));
             Check(!TryMessage(Origin + "/island.html", "{\"type\":\"hide\",\"type\":\"drag\"}", out _));
+            Check(TryMessage(Origin + "/island.html", "{\"type\":\"media-command\",\"action\":\"next\"}", out _));
+            Check(!TryMessage(Origin + "/island.html", "{\"type\":\"media-command\",\"action\":\"shell\"}", out _));
+            Check(!TryMessage(Origin + "/index.html", "{\"type\":\"media-command\",\"action\":\"next\"}", out _));
+            Check(!TryMessage(Origin + "/island.html", "{\"type\":\"media-session\",\"id\":\"C:/private\"}", out _));
+            Check(TryMessage(Origin + "/island.html", "{\"type\":\"media-watch\",\"value\":false}", out _));
+            Check(!TryMessage(Origin + "/island.html", "{\"type\":\"media-watch\",\"value\":\"false\"}", out _));
+            const string valid = "{\"type\":\"widget-settings\",\"preferences\":{\"scale\":0.85,\"idleSeconds\":12,\"autoHide\":true,\"mediaEnabled\":true,\"lyricsOnline\":false,\"lyricOffsetMs\":500}}";
+            Check(TryMessage(Origin + "/island.html", valid, out _));
+            Check(!TryMessage(Origin + "/island.html", valid.Replace("0.85", "50"), out _));
+            Check(!TryMessage(Origin + "/island.html", valid.Replace("\"idleSeconds\":12", "\"idleSeconds\":0"), out _));
+            Check(!TryMessage(Origin + "/island.html", valid.Replace("\"scale\":0.85", "\"scale\":\"0.85\""), out _));
+            Check(!TryMessage(Origin + "/island.html", valid.Replace("\"scale\":0.85", "\"scale\":0.85,\"scale\":1"), out _));
+            Check(!AllowedResource("https://lrclib.net/api/get"));
             return 0;
         }
         catch { return 1; }
