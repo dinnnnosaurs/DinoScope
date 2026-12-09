@@ -39,8 +39,11 @@ jobs:
       - name: Verify and export the local interface
         run: |
           npm test
+          if ($LASTEXITCODE -ne 0) { throw 'JavaScript tests failed.' }
           npm run check
+          if ($LASTEXITCODE -ne 0) { throw 'Source or offline package check failed.' }
           npm run export
+          if ($LASTEXITCODE -ne 0) { throw 'Interface export failed.' }
       - name: Build self-contained Windows application
         run: dotnet publish native/DinoScopeIsland.csproj -c Release -r win-x64 --self-contained true -o artifacts/DinoScope-Windows
       - name: Verify native message and navigation policy

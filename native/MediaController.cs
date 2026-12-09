@@ -242,7 +242,7 @@ internal sealed class MediaController : IDisposable
     }
     private void Cache(string key, LyricDocument document)
     {
-        if (!lyricCache.ContainsKey(key)) lyricKeys.Enqueue(key);
+        if (!lyricKeys.Contains(key)) lyricKeys.Enqueue(key);
         lyricCache[key] = document;
         while (lyricKeys.Count > 8) lyricCache.Remove(lyricKeys.Dequeue());
     }
@@ -292,7 +292,7 @@ internal sealed class MediaController : IDisposable
         }
         catch (OperationCanceledException)
         {
-            if (!disposed && key == trackKey && ReferenceEquals(lyricsRequest, request)) { Document = new("error", "LRCLIB", []); Changed?.Invoke(true); }
+            if (!disposed && key == trackKey && ReferenceEquals(lyricsRequest, request)) { Document = new("error", "LRCLIB", []); Cache(key, Document); Changed?.Invoke(true); }
         }
         catch { if (!disposed && key == trackKey && visible) { Document = new("error", "LRCLIB", []); Cache(key, Document); Changed?.Invoke(true); } }
         finally

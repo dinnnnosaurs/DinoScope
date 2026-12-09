@@ -160,7 +160,7 @@ export function createIslandController(api) {
     const syncLock=()=>{clearTimeout(lockTimer);lockTimer=setTimeout(()=>{const next=locked();if(next!==busy){busy=next;host({type:'ui-lock',value:busy});}},30);};
     document.addEventListener('focusin',syncLock);document.addEventListener('focusout',syncLock);
     new MutationObserver(syncLock).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
-    for(const event of ['pointermove','pointerdown','keydown'])root?.addEventListener(event,()=>{if(Date.now()-lastActivity>1000){lastActivity=Date.now();armIdle();}});
+    for(const event of ['pointermove','pointerdown','keydown'])root?.addEventListener(event,()=>{if(mini&&!expanded)setExpanded(true);if(Date.now()-lastActivity>1000){lastActivity=Date.now();armIdle();}});
     if(native){host({type:'pin',value:pinned});host({type:'ready'});}else armIdle();
   }
   return {refresh,tick};

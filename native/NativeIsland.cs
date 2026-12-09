@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -19,10 +20,13 @@ internal sealed class NativeIsland : Form
     private string pendingTab = "today", failure = "", lastCaption = "", lastTrack = "";
     private string? lastArtwork;
     private bool pinned;
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal IslandMode Mode { get; private set; } = IslandMode.Compact;
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool PanelBusy { get; set; }
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool Pinned { get => pinned; set { pinned = value; Activity(); } }
-    private double Scale => DeviceDpi / 96.0 * context.Preferences.Scale;
+    private double PixelScale => DeviceDpi / 96.0 * context.Preferences.Scale;
     private const int Hotkey = 7021;
 
     internal NativeIsland(DinoContext context, Icon icon)
@@ -67,13 +71,13 @@ internal sealed class NativeIsland : Form
     internal void ResetPosition()
     {
         var area = Screen.FromPoint(Cursor.Position).WorkingArea;
-        centerX = area.Left + area.Width / 2; anchorTop = area.Top + (int)Math.Round(8 * Scale);
+        centerX = area.Left + area.Width / 2; anchorTop = area.Top + (int)Math.Round(8 * PixelScale);
         SetBoundsForMode(false);
     }
     private void SetBoundsForMode(bool animate)
     {
         var area = IsHandleCreated ? Screen.FromControl(this).WorkingArea : Screen.FromPoint(Cursor.Position).WorkingArea;
-        var bounds = IslandGeometry.Bounds(Mode, area, centerX, anchorTop, Scale);
+        var bounds = IslandGeometry.Bounds(Mode, area, centerX, anchorTop, PixelScale);
         if (animate && Visible && !SystemInformation.HighContrast)
         {
             from = Bounds; target = bounds; animationClock.Restart(); animation.Start();
@@ -164,7 +168,7 @@ internal sealed class NativeIsland : Form
     {
         base.OnPaint(args);
         args.Graphics.Clear(BackColor);
-        var scale = (float)Scale;
+        var scale = (float)PixelScale;
         var accent = Color.FromArgb(213, 236, 171);
         if (Mode == IslandMode.Expanded)
         {
@@ -213,7 +217,7 @@ internal sealed class NativeIsland : Form
     private void ApplyRoundRegion()
     {
         if (Width <= 0 || Height <= 0) return;
-        var radius = Mode == IslandMode.Expanded ? (int)(28 * Scale) : Height;
+        var radius = Mode == IslandMode.Expanded ? (int)(28 * PixelScale) : Height;
         var handle = CreateRoundRectRgn(0, 0, Width + 1, Height + 1, radius, radius);
         if (handle == IntPtr.Zero) return;
         var old = Region; Region = System.Drawing.Region.FromHrgn(handle); DeleteObject(handle); old?.Dispose();
