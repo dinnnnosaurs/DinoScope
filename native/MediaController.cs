@@ -184,7 +184,8 @@ internal sealed class MediaController : IDisposable
                 Artwork = artwork, Message = ""
             };
             Changed?.Invoke(changedTrack);
-            await EnsureLyricsAsync();
+            // Network latency must never block playback, pause, or timeline events.
+            _ = EnsureLyricsAsync();
         }
         catch { State = State with { Message = "Sesi media berubah atau tidak lagi tersedia." }; Changed?.Invoke(false); }
         finally { reading = false; if (dirty) QueueRefresh(); }
