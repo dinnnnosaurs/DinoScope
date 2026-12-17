@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'Store')][ValidateLength(3, 50)][ValidatePattern('^[a-zA-Z0-9.-]+$')][string]$IdentityName,
     [Parameter(Mandatory, ParameterSetName = 'Store')][ValidatePattern('^CN=.+')][string]$Publisher,
     [Parameter(Mandatory, ParameterSetName = 'Store')][ValidateLength(1, 256)][string]$PublisherDisplayName,
-    [ValidatePattern('^[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\.0$')][string]$Version = '1.6.0.0',
+    [ValidatePattern('^[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\.0$')][string]$Version = '1.6.1.0',
     [string]$BuildDirectory = 'artifacts/DinoScope-Windows',
     [string]$OutputDirectory = 'artifacts/DinoScope-Store',
     [string]$MakeAppxPath
@@ -13,6 +13,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'StoreManifest.ps1')
 if (-not $IsWindows) { throw 'Windows and the Windows SDK are required to create an MSIX package.' }
 $packageVersion = [version]$Version
 $outOfRange = @(@($packageVersion.Major, $packageVersion.Minor, $packageVersion.Build) | Where-Object { $_ -gt 65535 })
@@ -55,6 +56,7 @@ $manifest.Package.Identity.Name = $IdentityName
 $manifest.Package.Identity.Publisher = $Publisher
 $manifest.Package.Identity.Version = $Version
 $manifest.Package.Properties.PublisherDisplayName = $PublisherDisplayName
+Assert-StoreCapabilities -Manifest $manifest -Context 'Staging manifest'
 $manifest.Save((Join-Path $stage 'AppxManifest.xml'))
 
 # Produce exact Store icon sizes from the existing application icon.
@@ -87,6 +89,7 @@ try {
     if (-not $manifestEntry) { throw 'The package manifest is missing.' }
     $reader = [System.IO.StreamReader]::new($manifestEntry.Open())
     try { [xml]$packedManifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
+    Assert-StoreCapabilities -Manifest $packedManifest -Context 'Packaged manifest'
     if ($packedManifest.Package.Identity.Name -cne $IdentityName -or $packedManifest.Package.Identity.Publisher -cne $Publisher -or $packedManifest.Package.Identity.Version -ne $Version -or $packedManifest.Package.Properties.PublisherDisplayName -cne $PublisherDisplayName) {
         throw 'Packaged identity differs from the requested identity.'
     }
@@ -110,7 +113,11 @@ $hash = (Get-FileHash -LiteralPath $packagePath -Algorithm SHA256).Hash.ToLowerI
     publisherDisplayName = $PublisherDisplayName
     version = $Version
     sourceCommit = $env:GITHUB_SHA
+    capabilities = @($packedManifest.Package.Capabilities.ChildNodes | Where-Object { $_ -is [System.Xml.XmlElement] } | ForEach-Object {
+        [ordered]@{ name = $_.GetAttribute('Name'); namespace = $_.NamespaceURI }
+    })
     sha256 = $hash
 } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'SUBMISSION.json') -Encoding utf8
+Copy-Item -LiteralPath (Join-Path $root 'native/store/RESUBMISSION.md') -Destination (Join-Path $output 'RESUBMISSION.md')
 Write-Host "MSIX $kind validated: $packagePath"
 Write-Host 'This is unsigned submission material. Do not distribute it as a signed installer.'

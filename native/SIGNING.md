@@ -13,9 +13,11 @@ Rujukan: [pendaftaran individu gratis](https://learn.microsoft.com/en-us/windows
 
 ## Paket yang disiapkan
 
-`native/store/AppxManifest.xml` mendeklarasikan aplikasi WinForms desktop x64 dengan `runFullTrust` untuk widget/tray desktop pada izin pengguna biasa dan `globalMediaControl` untuk membaca serta mengontrol sesi pemutaran Windows. Tidak ada permintaan izin administrator, kamera, mikrofon, atau mulai otomatis. EXE dan seluruh aset antarmuka dimasukkan ke MSIX. Jelaskan kedua kemampuan pada catatan sertifikasi; persetujuannya tetap merupakan pemeriksaan Microsoft.
+`native/store/AppxManifest.xml` mendeklarasikan aplikasi WinForms desktop x64. `runFullTrust` memakai `rescap:Capability` untuk widget/tray desktop pada izin pengguna biasa. `globalMediaControl` adalah kemampuan umum memakai `uap7:Capability` untuk membaca serta mengontrol sesi pemutaran Windows; jangan mengajukannya sebagai kemampuan terbatas. Tidak ada permintaan izin administrator, kamera, mikrofon, atau mulai otomatis. EXE dan seluruh aset antarmuka dimasukkan ke MSIX. Jelaskan `runFullTrust` pada bagian kemampuan terbatas dan fungsi media pada catatan pemeriksa.
 
-`scripts/Build-StorePackage.ps1` memakai MakeAppx dari Windows SDK dengan validasi tetap aktif. Skrip membuat ikon Store dari logo DinoScope, memeriksa ulang identitas dalam arsip serta hash payload penting, dan menghasilkan MSIX, SHA-256, serta `SUBMISSION.json`. Skrip tidak membuat sertifikat uji, tidak mengimpor kunci privat, dan tidak mengunggah paket ke Store.
+Versi 1.6.1.0 memperbaiki penolakan kebijakan 10.6.3 dengan memindahkan `globalMediaControl` dari namespace `rescap` ke `uap7`. Namespace `rescap` tetap dipakai hanya untuk `runFullTrust`. [Panduan pengajuan ulang](store/RESUBMISSION.md) menyertakan catatan yang dapat disalin ke Partner Center. Rujukan: [deklarasi uap7:Capability](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-uap7-capability).
+
+`scripts/Build-StorePackage.ps1` memakai MakeAppx dari Windows SDK dengan validasi tetap aktif. Skrip membuat ikon Store dari logo DinoScope, memeriksa ulang identitas, namespace kemampuan pada manifest sumber dan MSIX yang selesai, serta hash payload penting. Hasilnya MSIX, SHA-256, `SUBMISSION.json`, dan petunjuk pengajuan ulang. Pengujian regresi menolak deklarasi `rescap:Capability` untuk `globalMediaControl`. Skrip tidak membuat sertifikat uji, tidak mengimpor kunci privat, dan tidak mengunggah paket ke Store.
 
 ### Pemeriksaan awal tanpa identitas penerbit
 
@@ -40,14 +42,14 @@ $parameters = @{
     IdentityName = 'dinnnosaurs.DinoScope'
     Publisher = 'CN=4E97D4DE-210D-4CBE-8AF7-D18572496701'
     PublisherDisplayName = 'dinnnosaurs'
-    Version = '1.6.0.0'
+    Version = '1.6.1.0'
 }
 .\scripts\Build-StorePackage.ps1 @parameters
 ```
 
 Gunakan direktori keluaran baru untuk setiap build. Empat bagian versi diperlukan; bagian terakhir `0`, dan versi harus dinaikkan untuk pembaruan. Nama tampilan manifest harus sesuai nama yang direservasi. Paket final tidak dapat diselesaikan hanya dengan nama legal penerbit: ketiga nilai identitas Partner Center diperlukan.
 
-Unduh artefak **DinoScope-Store-submission**, ekstrak ZIP artefak, lalu gunakan berkas `DinoScope-1.6.0.0-x64-submission-unsigned.msix` pada bagian **Packages** di pengajuan Partner Center. ZIP artefak bukan berkas yang diunggah pada bagian Packages. `SUBMISSION.json` mencatat identitas, commit sumber, dan SHA-256 untuk pemeriksaan. Paket ini belum dimaksudkan untuk dipasang langsung oleh pengguna umum.
+Unduh artefak **DinoScope-Store-submission**, ekstrak ZIP artefak, lalu gunakan berkas `DinoScope-1.6.1.0-x64-submission-unsigned.msix` pada bagian **Packages** di pengajuan Partner Center. ZIP artefak bukan berkas yang diunggah pada bagian Packages. `SUBMISSION.json` mencatat identitas, commit sumber, kemampuan beserta namespace, dan SHA-256 untuk pemeriksaan. Paket ini belum dimaksudkan untuk dipasang langsung oleh pengguna umum.
 
 ## Pengajuan dan batas tanda tangan
 

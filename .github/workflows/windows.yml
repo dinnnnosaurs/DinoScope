@@ -2,7 +2,7 @@ name: Build DinoScope Windows Island
 on:
   push:
     branches: [main]
-    paths: ['native/**', '*.js', '*.css', '*.html', 'manifest.webmanifest', 'icons/**', 'scripts/**', '.github/workflows/windows.yml']
+    paths: ['native/**', '*.js', '*.css', '*.html', 'manifest.webmanifest', 'icons/**', 'scripts/**', 'tests/*.ps1', '.github/workflows/windows.yml']
   workflow_dispatch:
     inputs:
       store_identity_name:
@@ -44,6 +44,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Source or offline package check failed.' }
           npm run export
           if ($LASTEXITCODE -ne 0) { throw 'Interface export failed.' }
+      - name: Verify Store capability namespaces and regression cases
+        shell: pwsh
+        run: ./tests/store-manifest.Tests.ps1
       - name: Build self-contained Windows application
         run: dotnet publish native/DinoScopeIsland.csproj -c Release -r win-x64 --self-contained true -o artifacts/DinoScope-Windows
       - name: Verify native message and navigation policy
@@ -104,6 +107,7 @@ jobs:
             artifacts/DinoScope-Store/*.msix
             artifacts/DinoScope-Store/*.sha256
             artifacts/DinoScope-Store/SUBMISSION.json
+            artifacts/DinoScope-Store/RESUBMISSION.md
           retention-days: 90
           if-no-files-found: error
       - name: Publish a public Windows download
